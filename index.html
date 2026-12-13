@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PKZ DNS | تغییر DNS هوشمند و نمایش مشخصات اینترنت</title>
+  <meta name="description" content="PKZ DNS — مرکز حرفه‌ای تغییر DNS، DNS گیمینگ، تست سرعت و نمایش مشخصات کامل اینترنت." />
+  <link rel="preload" href="assets/fonts/Vazirmatn-Regular.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/css/style.css?v=pkzdns4" />
+  <style>
+    /* ===== فونت محلی Vazirmatn — بدون وابستگی به Google Fonts ===== */
+    @font-face{font-family:'Vazirmatn';src:url('assets/fonts/Vazirmatn-Light.woff2') format('woff2');font-weight:300;font-style:normal;font-display:swap}
+    @font-face{font-family:'Vazirmatn';src:url('assets/fonts/Vazirmatn-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+    @font-face{font-family:'Vazirmatn';src:url('assets/fonts/Vazirmatn-Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+    @font-face{font-family:'Vazirmatn';src:url('assets/fonts/Vazirmatn-SemiBold.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+    @font-face{font-family:'Vazirmatn';src:url('assets/fonts/Vazirmatn-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+    @font-face{font-family:'Vazirmatn';src:url('assets/fonts/Vazirmatn-Black.woff2') format('woff2');font-weight:900;font-style:normal;font-display:swap}
+    :root{--font-fa:'Vazirmatn','Segoe UI',Tahoma,sans-serif}
+    :root{--primary:#0ea5e9;--primary2:#22d3ee;--bg:#04060b;--line:rgba(255,255,255,.08);--text:#f8fafc;--muted:#94a3b8;--ok:#22c55e}
+    *{box-sizing:border-box} body{margin:0;font-family:var(--font-fa);font-feature-settings:"ss01" 1;background:#04060b;color:var(--text);overflow-x:hidden}
+    body::after{content:"";position:fixed;inset:0;z-index:-4;pointer-events:none;background:radial-gradient(1200px 700px at 50% -10%,rgba(14,165,233,.14),transparent 60%),radial-gradient(900px 500px at 0% 20%,rgba(34,211,238,.08),transparent 55%)}
+    .container{max-width:1240px;margin:0 auto;padding:0 18px}
+    #fx-canvas{position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.55;width:100%;height:100%;max-width:100%;overflow:hidden}
+    .aurora{position:fixed;inset:0;z-index:-3;pointer-events:none;overflow:hidden;clip-path:inset(0);filter:blur(80px);opacity:.38;background:radial-gradient(40% 35% at 20% 30%, rgba(14,165,233,.45), transparent 60%),radial-gradient(35% 40% at 80% 20%, rgba(34,211,238,.35), transparent 60%),radial-gradient(45% 35% at 60% 80%, rgba(56,189,248,.2), transparent 60%);animation:aurora 18s ease-in-out infinite alternate}
+    @keyframes aurora{0%{filter:blur(80px) hue-rotate(-6deg)}100%{filter:blur(92px) hue-rotate(8deg)}}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(ellipse 85% 65% at 50% 15%, #000 35%, transparent 100%);opacity:.5}
+    /* Cursor (multi-mode, transparent/no-white) */
+    #cursor-dot,#cursor-outline,#cursor-mode{position:fixed;top:0;left:0;transform:translate(-50%,-50%);pointer-events:none;z-index:99999}
+    #cursor-dot{width:7px;height:7px;border-radius:50%;background:rgba(34,211,238,.12);border:1.5px solid rgba(103,232,249,.95);box-shadow:0 0 12px rgba(34,211,238,.55),0 0 0 2px rgba(34,211,238,.06);box-sizing:border-box;transition:transform .1s ease,width .15s,height .15s,border-radius .15s,border-color .15s,background .15s}
+    #cursor-outline{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(103,232,249,.55);background:transparent;box-shadow:0 0 18px rgba(34,211,238,.18);transition:width .2s,height .2s,background-color .2s,border-color .2s,transform .12s ease,border-radius .2s,opacity .2s}
+    #cursor-outline::after{content:"";position:absolute;inset:-5px;border-radius:inherit;border:1px dashed rgba(103,232,249,0);opacity:0;transition:opacity .2s}
+    #cursor-mode{font-size:11px;line-height:1;color:#cffafe;text-shadow:0 0 12px rgba(34,211,238,.8);opacity:.9;transform:translate(calc(-50% + 16px), calc(-50% - 16px));z-index:100000;transition:transform .15s,opacity .15s}
+    body.cursor-hover #cursor-outline{width:52px;height:52px;background:rgba(14,165,233,.07);border-color:rgba(103,232,249,.78);border-style:dashed}
+    body.cursor-hover #cursor-outline::after{opacity:.55;border-color:rgba(103,232,249,.22);animation:cspin2 3.2s linear infinite}
+    @keyframes cspin2{to{transform:rotate(360deg)}}
+    body.cursor-hover #cursor-dot{background:rgba(165,243,252,.25);box-shadow:0 0 16px rgba(103,232,249,.75)}
+    body.cursor-text #cursor-dot{width:2px;height:15px;border-radius:2px;background:rgba(103,232,249,.95);border:none}
+    body.cursor-text #cursor-outline{width:18px;height:18px;opacity:.5}
+    body.cursor-drag #cursor-outline{width:30px;height:30px;border-radius:9px;transform:translate(-50%,-50%) rotate(45deg);border-color:rgba(251,191,36,.75);background:rgba(251,191,36,.06)}
+    body.cursor-drag #cursor-dot{border-color:rgba(251,191,36,.95);box-shadow:0 0 12px rgba(251,191,36,.45)}
+    body.cursor-down #cursor-dot{transform:translate(-50%,-50%) scale(.55);background:rgba(103,232,249,.35);border-color:rgba(165,243,252,.95)}
+    body.cursor-down #cursor-outline{transform:translate(-50%,-50%) scale(.82) rotate(45deg);border-radius:11px;border-color:rgba(165,243,252,.9);background:rgba(34,211,238,.08);border-style:solid}
+    .cursor-trail{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;z-index:99998;background:radial-gradient(circle, rgba(165,243,252,.75), rgba(14,165,233,0));transform:translate(-50%,-50%);animation:trailFade .55s ease forwards}
+    @keyframes trailFade{from{opacity:.8;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(.18)}}
+    .cursor-burst{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:99997;border:1.5px solid rgba(103,232,249,.7);transform:translate(-50%,-50%);animation:cburst2 .5s ease-out forwards}
+    .cursor-burst::before,.cursor-burst::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:1.5px;background:rgba(103,232,249,.55);transform:translate(-50%,-50%)}
+    .cursor-burst::after{transform:translate(-50%,-50%) rotate(90deg)}
+    @keyframes cburst2{0%{opacity:.9;transform:translate(-50%,-50%) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}}
+    .wiggle{display:inline-flex;align-items:center;justify-content:center;will-change:transform}
+    .wiggle:hover,.f-card:hover .wiggle{animation:wiggle .45s ease}
+    @keyframes wiggle{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-10deg) scale(1.08)}75%{transform:rotate(10deg) scale(1.08)}}
+    .float-ic{animation:floatIcon 3.4s ease-in-out infinite}
+    @keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    .features-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .f-card{padding:16px;border-radius:20px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:transform .22s,border-color .22s,box-shadow .22s}
+    .f-card:hover{transform:translateY(-4px);border-color:rgba(14,165,233,.3);box-shadow:0 18px 50px -28px rgba(14,165,233,.35)}
+    .f-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(14,165,233,.18),rgba(34,211,238,.12));border:1px solid rgba(255,255,255,.08);margin-bottom:10px}
+    .f-card h3{margin:0 0 6px;font-size:16px}.f-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.75}
+    .dns-showcase{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+    .dns-tile{padding:14px;border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden}
+    .dns-tile::after{content:"";position:absolute;inset:auto -20% -40% auto;width:120px;height:120px;background:radial-gradient(circle,rgba(14,165,233,.18),transparent 65%);pointer-events:none}
+    .dns-tile .t{font-weight:900}.dns-tile .a{direction:ltr;color:#bae6fd;font-size:12.5px;margin-top:4px}.dns-tile .d{color:var(--muted);font-size:12px;margin-top:4px}
+    @media (max-width:980px){.features-grid,.dns-showcase{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:760px){.features-grid,.dns-showcase{grid-template-columns:1fr}}
+    @media (hover:hover) and (pointer:fine){body.cursor-enabled,body.cursor-enabled *{cursor:none !important} #cursor-dot,#cursor-outline,#cursor-mode{display:block}}
+
+    @media (max-width:480px){
+      .container{padding:0 12px}
+      .hero h1{font-size:28px}
+      #ad-slot{right:8px;left:auto;bottom:78px;width:min(112px,calc(100vw - 16px)) !important;max-width:calc(100vw - 16px)}
+      #ad-slot .ad-title{font-size:11px}
+      #ad-slot .ad-sub{display:none}
+      #sup-panel{position:fixed;left:8px;right:8px;bottom:72px;width:auto;max-width:none}
+      .navbar .nav-wrap{min-height:64px}
+    }
+
+    @media (hover:none),(pointer:coarse){#cursor-dot,#cursor-outline,#cursor-mode,.cursor-trail,.cursor-burst{display:none !important} body{cursor:auto !important}}
+
+    /* قوانین هدر/دکمه/سکشن در بلوک «چیدمان پایه» پایین‌تر تعریف شده‌اند */
+    .glass{background:linear-gradient(180deg,rgba(17,22,38,.82),rgba(10,13,22,.88));border:1px solid var(--line);border-radius:26px;box-shadow:0 30px 90px -40px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.02) inset;backdrop-filter:blur(10px)}
+
+    /* ===== هدر ===== */
+    .navbar{position:sticky;top:0;z-index:80;background:rgba(4,6,11,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .nav-wrap{display:flex;align-items:center;gap:16px;min-height:72px}
+    .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;flex:0 0 auto}
+    .logo-mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:14px;letter-spacing:-1px;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#04131d;box-shadow:0 10px 30px -12px rgba(14,165,233,.6);flex:0 0 auto}
+    .logo-text{font-weight:900;font-size:16px;letter-spacing:-.2px;white-space:nowrap}
+    /* منو وسط، دکمه انتهای خط — در RTL یعنی چپ */
+    .nav-links{display:flex;gap:4px;list-style:none;margin:0;padding:0;flex-wrap:nowrap;flex:1 1 auto;justify-content:center}
+    .nav-links a{color:var(--muted);text-decoration:none;font-weight:700;font-size:13.5px;padding:9px 12px;border-radius:11px;transition:color .18s,background .18s;white-space:nowrap}
+    .nav-links a:hover{color:#fff;background:rgba(255,255,255,.06)}
+    .nav-btn{flex:0 0 auto;padding:11px 18px;font-size:13.5px}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:14px;border:1px solid transparent;font-family:inherit;font-weight:800;font-size:14px;text-decoration:none;transition:transform .2s,box-shadow .2s,border-color .2s;white-space:nowrap;cursor:pointer}
+    .btn-primary{background:linear-gradient(135deg,var(--primary),#67e8f9);color:#04131d;box-shadow:0 16px 40px -18px rgba(14,165,233,.55);position:relative;overflow:hidden}
+    .btn-primary::after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:skewX(-18deg);transition:left .7s}.btn-primary:hover::after{left:160%}
+    .btn-outline{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.12);color:#fff}
+    .btn:hover{transform:translateY(-2px)}
+    .nav-toggle{display:none;background:transparent;border:0;width:44px;height:44px;flex:0 0 auto;cursor:pointer}
+    .nav-toggle span{display:block;height:2px;background:#fff;margin:5px 0;border-radius:2px;transition:transform .2s,opacity .2s}
+
+    section{padding:56px 0;position:relative;scroll-margin-top:80px}
+    .section-header{text-align:center;margin-bottom:28px}
+    .section-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:900;color:#bae6fd;background:rgba(14,165,233,.12);border:1px solid rgba(14,165,233,.24);margin-bottom:12px}
+    .section-title{margin:0;font-size:clamp(22px,3.2vw,36px);font-weight:900;line-height:1.3;background:linear-gradient(135deg,#fff 20%,#7dd3fc 55%,#67e8f9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:2px}
+    .section-desc{color:var(--muted);max-width:820px;margin:12px auto 0;font-size:14.5px;line-height:1.9}
+    .section-header::after{content:"";display:block;width:110px;height:3px;margin:16px auto 0;border-radius:99px;background:linear-gradient(90deg,transparent,var(--primary),var(--primary2),transparent);background-size:200% 100%;animation:shim 3s linear infinite}
+    @keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    /* ===== هیرو ===== */
+    .hero{padding:32px 0 40px}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:18px;align-items:stretch}
+    .hero-main{padding:32px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center;border-radius:26px}
+    .hero-main::before{content:"";position:absolute;width:520px;height:520px;left:-160px;top:-220px;border-radius:50%;background:radial-gradient(circle,rgba(14,165,233,.28),transparent 65%);filter:blur(12px);animation:float 11s ease-in-out infinite alternate;pointer-events:none}
+    .hero-main::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 25%,rgba(255,255,255,.045) 45%,transparent 68%);transform:translateX(-130%);animation:sweep 7s ease-in-out infinite;pointer-events:none}
+    @keyframes float{to{transform:translate(30px,20px)}} @keyframes sweep{0%,60%,100%{transform:translateX(-130%)}30%{transform:translateX(130%)}}
+
+    .kicker{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;font-size:12.5px;font-weight:800;color:#dcfce7;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.24);width:max-content;max-width:100%;position:relative}
+    .kicker i{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;flex:0 0 auto;box-shadow:0 0 0 6px rgba(34,197,94,.16);animation:pulse 1.8s infinite}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.35)}70%{box-shadow:0 0 0 10px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+
+    .hero h1{margin:16px 0 12px;font-size:clamp(26px,4vw,50px);font-weight:900;line-height:1.25;position:relative;letter-spacing:-.5px}
+    .hero h1 span{background:linear-gradient(135deg,#fff 10%,#7dd3fc 45%,#67e8f9 90%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+    .hero p{color:rgba(248,250,252,.78);font-size:15px;line-height:1.95;max-width:720px;margin:0 0 18px;position:relative}
+    .hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;position:relative}
+    .trust{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;position:relative}
+    .trust span{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;font-size:12px;font-weight:800;color:#e0f2fe;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+
+    .widget-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;position:relative}
+    .w{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px 14px;transition:transform .2s,border-color .2s;min-width:0}
+    .w:hover{transform:translateY(-3px);border-color:rgba(14,165,233,.3)}
+    .w b{display:block;font-size:17px;font-weight:900;color:#fff;line-height:1.4;overflow-wrap:anywhere}
+    .w small{color:var(--muted);font-size:11.5px;display:block;margin-top:3px}
+
+    .hero-side{display:grid;gap:14px;grid-auto-rows:min-content}
+    .panel{padding:18px;overflow:hidden;min-width:0}
+    .panel h3{margin:0 0 8px;font-size:16px;font-weight:900}.panel p{margin:0 0 10px;color:var(--muted);font-size:13.5px;line-height:1.85}
+    .orbit{position:relative;height:150px;display:flex;align-items:center;justify-content:center}
+    .ring{position:absolute;border:1px dashed rgba(255,255,255,.16);border-radius:50%;animation:spin 12s linear infinite}
+    .r1{width:140px;height:140px}.r2{width:100px;height:100px;animation-direction:reverse;animation-duration:9s}.r3{width:62px;height:62px;animation-duration:7s}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .core{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,rgba(14,165,233,.25),rgba(34,211,238,.2));border:1px solid rgba(255,255,255,.1);box-shadow:0 0 34px rgba(14,165,233,.22);z-index:1;animation:floatY 6s ease-in-out infinite}
+    @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    .sat{position:absolute;width:9px;height:9px;border-radius:50%;background:#7dd3fc;box-shadow:0 0 12px rgba(14,165,233,.7)}
+    .marquee{overflow:hidden;border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05);background:rgba(255,255,255,.02)}
+    .track{display:flex;gap:26px;padding:12px 0;width:max-content;animation:marq 26s linear infinite}.track span{color:rgba(248,250,252,.75);font-size:13px;font-weight:700;white-space:nowrap}
+    @keyframes marq{to{transform:translateX(-50%)}}
+    .dns-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:14px}.card{padding:20px}
+    .presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .preset{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.08);transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,box-shadow .22s,background .22s;overflow:hidden;isolation:isolate}
+    .preset::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(103,232,249,0),rgba(103,232,249,.28),rgba(14,165,233,0));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .25s;pointer-events:none}
+    .preset::after{content:"";position:absolute;top:-40%;left:-60%;width:50%;height:180%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);transform:skewX(-18deg);transition:left .7s;pointer-events:none}
+    .preset:hover::after{left:140%}
+    .preset:hover,.preset.active{transform:translateY(-4px) scale(1.01);border-color:rgba(103,232,249,.32);box-shadow:0 18px 44px -24px rgba(34,211,238,.35),0 0 0 1px rgba(103,232,249,.08) inset;background:linear-gradient(180deg,rgba(14,165,233,.09),rgba(255,255,255,.02))}
+    .preset:hover::before,.preset.active::before{opacity:1}
+    .preset.active{animation:presetPulse 2.2s ease-in-out infinite}
+    @keyframes presetPulse{0%,100%{box-shadow:0 18px 44px -24px rgba(34,211,238,.35),0 0 0 1px rgba(103,232,249,.08) inset}50%{box-shadow:0 22px 52px -22px rgba(34,211,238,.48),0 0 0 1px rgba(103,232,249,.14) inset}}
+    .p-left{display:flex;gap:11px;min-width:0;align-items:flex-start}
+    .p-icon{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:19px;flex:0 0 auto;background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(14,165,233,.08));border:1px solid rgba(103,232,249,.18);box-shadow:0 10px 24px -14px rgba(34,211,238,.35);animation:iconBob 4.5s ease-in-out infinite}
+    .preset:nth-child(2n) .p-icon{animation-delay:-1.2s}.preset:nth-child(3n) .p-icon{animation-delay:-2.1s}
+    @keyframes iconBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-2deg)}}
+    .preset:hover .p-icon{transform:scale(1.08) rotate(-4deg);box-shadow:0 14px 30px -14px rgba(34,211,238,.5)}
+    .p-body{min-width:0}
+    .preset .ip{font-weight:900;color:#fff;font-size:13.5px;direction:ltr;letter-spacing:.2px}.preset .name{color:#e0f2fe;font-size:13px;font-weight:800;margin-top:1px}.preset .cap{color:var(--muted);font-size:11.5px;line-height:1.6;margin-top:4px}
+    .p-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+    .p-tag{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;color:#cffafe;background:rgba(34,211,238,.08);border:1px solid rgba(103,232,249,.14)}
+    .preset .tag{font-size:11px;color:var(--muted);font-weight:800;white-space:nowrap;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);align-self:flex-start}
+    .preset:hover .tag{color:#042028;background:linear-gradient(135deg,#67e8f9,#22d3ee);border-color:transparent}
+    .dns-tools{display:grid;gap:10px}.field{display:grid;gap:6px}.field label{font-size:12.5px;color:var(--muted);font-weight:700}
+    .input{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:14px;padding:12px 13px;font-family:inherit;font-size:14px;outline:none}
+    .tool-row{display:flex;gap:8px;flex-wrap:wrap}
+    .result-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:12px;color:#dbeafe;font-size:13px;min-height:48px;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word}
+    .note{font-size:12.5px;color:var(--muted);margin-top:8px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:#e5e7eb}
+    .chip.good{border-color:rgba(34,197,94,.25);color:#dcfce7;background:rgba(34,197,94,.08)}
+    .gaming-dns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+    .dns-chip{padding:13px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:transform .2s,border-color .2s}
+    .dns-chip:hover{transform:translateY(-3px);border-color:rgba(14,165,233,.3)}
+    .dns-chip b{display:block;font-size:14px}.dns-chip small{color:var(--muted);font-size:12px}.dns-chip code{display:block;margin-top:6px;direction:ltr;color:#bae6fd;font-size:12px}
+    .games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+    .game-chip{position:relative;padding:14px 13px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.018));border:1px solid rgba(255,255,255,.08);display:flex;align-items:flex-start;gap:11px;transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,box-shadow .22s;overflow:hidden}
+    .game-chip:hover{transform:translateY(-4px);border-color:rgba(103,232,249,.28);box-shadow:0 16px 38px -24px rgba(34,211,238,.25)}
+    .game-chip .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;flex:0 0 auto;background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(14,165,233,.06));border:1px solid rgba(103,232,249,.16);transition:transform .22s,box-shadow .22s}
+    .game-chip:hover .ic{transform:scale(1.08) rotate(-4deg);box-shadow:0 10px 24px -14px rgba(34,211,238,.4)}
+    .game-chip b{font-size:14px;color:#fff}.game-chip span{display:block;color:var(--muted);font-size:11.8px;line-height:1.7;margin-top:3px}
+    .gtip{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:800;color:#cffafe;background:rgba(34,211,238,.08);border:1px solid rgba(103,232,249,.14);padding:2px 8px;border-radius:999px}
+    .speed-shell{padding:20px}.speed-hero{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
+    .speed-display{font-size:clamp(38px,6vw,64px);font-weight:900;line-height:1;direction:ltr;text-align:right}.speed-unit{color:var(--muted);margin-top:4px}
+    .gauge{height:10px;background:rgba(255,255,255,.06);border-radius:99px;overflow:hidden;margin:14px 0}.gauge i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--primary2));border-radius:99px;transition:width .35s}
+    .speed-status{color:var(--muted);font-size:13px;min-height:20px;margin-top:10px}
+    .ringbox{width:150px;height:150px;border-radius:50%;padding:10px;background:conic-gradient(from 180deg,rgba(14,165,233,.4),rgba(34,211,238,.35),rgba(14,165,233,.15));animation:spin 14s linear infinite}
+    .ringin{width:100%;height:100%;border-radius:50%;background:rgba(8,10,16,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;animation:spin 14s linear infinite reverse}.ringin b{font-size:26px}.ringin small{font-size:11px;color:var(--muted)}
+    .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+    .metric{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:13px;transition:transform .2s,border-color .2s}.metric:hover{transform:translateY(-3px);border-color:rgba(14,165,233,.28)}
+    .metric .l{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.metric .v{display:block;font-size:19px;font-weight:900;direction:ltr;text-align:right;word-break:break-all}.metric .s{font-size:11px;color:var(--muted)}
+    .gadgets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .g-card{padding:16px}.g-card .ic{font-size:24px;margin-bottom:6px}.g-card h4{margin:0 0 4px;font-size:15px}.g-card p{margin:0;color:var(--muted);font-size:13px}.g-card .val{margin-top:10px;font-weight:900;color:#e0f2fe;direction:ltr;text-align:right}
+    .sysdns-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .dl{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.dl-box{padding:20px}.dl-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.dl-list{display:grid;gap:8px}.dl-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}.dl-item span{color:var(--muted);font-size:13px}
+    .reveal{opacity:0;transform:translateY(16px) scale(.995);transition:opacity .65s cubic-bezier(.2,.8,.2,1),transform .65s cubic-bezier(.2,.8,.2,1)}.reveal.in{opacity:1;transform:none}
+    /* extra visual fx */
+    .glass{transition:transform .25s,box-shadow .25s,border-color .25s}
+    .glass:hover{box-shadow:0 34px 100px -45px rgba(0,0,0,.8),0 0 0 1px rgba(103,232,249,.08) inset,0 0 60px -30px rgba(34,211,238,.18)}
+    .btn-primary{background-size:180% 180%;animation:btnGrad 6s ease infinite}
+    @keyframes btnGrad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    .metric,.g-card,.f-card,.w,.dns-tile{transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s,border-color .22s}
+    .metric:hover,.g-card:hover,.f-card:hover{box-shadow:0 20px 50px -28px rgba(34,211,238,.22)}
+    .section-badge{box-shadow:0 0 0 0 rgba(14,165,233,.18);animation:badgePulse 3s ease-in-out infinite}
+    @keyframes badgePulse{0%,100%{box-shadow:0 0 0 0 rgba(14,165,233,.12)}50%{box-shadow:0 0 0 8px rgba(14,165,233,0)}}
+    #back-to-top{position:fixed;left:18px;bottom:18px;z-index:60;width:46px;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(10,14,24,.75);backdrop-filter:blur(8px);color:#fff;font-size:18px;opacity:0;transform:translateY(8px);transition:all .25s}#back-to-top.show{opacity:1;transform:none}
+    footer{padding:26px 0;border-top:1px solid rgba(255,255,255,.06);color:var(--muted);font-size:13px}
+    /* media queries در انتهای شیت تعریف شده‌اند */
+
+    /* ===== چیدمان پایه — مقاوم در برابر سرریز افقی ===== */
+    html{
+      scroll-behavior:smooth;
+      scroll-padding-top:84px;
+      /* overflow-x:clip روی html باعث می‌شد محتوا در اندروید صفحه را بجهد.
+         گارد واقعی، min-width:0 روی آیتم‌های flex/grid است. */
+      overflow-x:hidden;
+      width:100%;
+    }
+    body{
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      text-rendering:optimizeLegibility;
+      overflow-x:hidden;
+      width:100%;
+      max-width:100%;
+      position:relative;
+      overscroll-behavior-y:none;
+    }
+
+    /* عکس/canvas بدون سرریز */
+    img,canvas,svg,video{max-width:100%;height:auto}
+
+    /* هر آیتم grid/flex باید بتواند کوچک‌تر از محتوایش شود */
+    .container,.hero-grid,.hero-side,.hero-main,.dns-grid,.dl,.speed-hero,.presets,
+    .features-grid,.widget-grid,.gadgets,.games,.metrics,.gaming-dns,.dns-showcase,
+    .glass,.card,.panel,.w,.metric,.f-card,.g-card,.dns-tile,.preset,.game-chip,
+    .dl-box,.nav-wrap,.widget{min-width:0}
+
+    /* شکستن کلمه فقط جایی که واقعاً لازم است */
+    p,h1,h2,h3,h4,li,figcaption{overflow-wrap:break-word;word-break:normal;hyphens:auto}
+    .hero h1,.section-title,.f-card h3,.g-card h4,.sup-msg,.chip,.dns-tile .d,.game-chip span{overflow-wrap:break-word;word-break:normal}
+    /* آدرس‌ها و کدها باید بشکنند */
+    code,input[dir="ltr"],.ip,.result-box,.metric .v,.dns-tile .a{overflow-wrap:anywhere;word-break:break-word}
+
+    /* بج‌های کوتاه نباید گوشه‌گرد شوند */
+    .trust span,.p-tag,.g-tip,.chip,.section-badge,.kicker,.ad-badge{white-space:nowrap}
+
+    /* translateZ(0) روی #ad-slot در دستگاه‌های لمس یک compositing layer
+       می‌ساخت که با contain:paint صفحه را سیاه می‌کرد؛ حذف شد. */
+    .glass,.f-card,.g-card,.w,.metric,.dns-tile,.preset,.game-chip,.dl-box,#sup-panel{transform:translateZ(0)}
+    @media (hover:none),(pointer:coarse){
+      .glass,.f-card,.g-card,.w,.metric,.dns-tile,.preset,.game-chip,.dl-box,#sup-panel,#ad-slot{transform:none !important}
+    }
+
+    /* ===== محافظ ضدصفحه‌سیاه =====
+       اگر جاوااسکریپت خطا بدهد و IntersectionObserver اجرا نشود، هیچ بخشی
+       نباید نامرئی بماند. این قانون بعد از اسکریپت فعال می‌شود. */
+    html.js-ready .reveal{opacity:1;transform:none}
+    noscript ~ * .reveal{opacity:1 !important;transform:none !important}
+
+    @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} #ad-slot{animation:none} #ad-slot .ad-in::before{animation:none} .btn-primary{animation:none} .section-badge{animation:none} }
+
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <div id="cursor-dot"></div>
+  <div id="cursor-outline"></div>
+  <div class="aurora"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <button id="back-to-top" title="بازگشت به بالا">↑</button>
+
+  <nav class="navbar" id="navbar">
+    <div class="container nav-wrap">
+      <a href="#home" class="logo"><div class="logo-mark">PKZ</div><span class="logo-text">PKZ DNS</span></a>
+      <ul class="nav-links">
+        <li><a href="#home">خانه</a></li>
+        <li><a href="#features">مزایا</a></li>
+        <li><a href="#dns">DNS Changer</a></li>
+        <li><a href="#gaming">بازی‌ها و سرویس‌ها</a></li>
+        <li><a href="#speed">مشخصات اینترنت</a></li>
+        <li><a href="#download">دانلود</a></li>
+      </ul>
+      <a href="#download" class="btn btn-primary nav-btn">دانلود PKZ DNS</a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="منو"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <section id="home" class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-main glass reveal">
+          <div class="kicker"><i></i> DNS هوشمند • مشخصات اینترنت • آماده</div>
+          <h1><span>PKZ DNS</span><br/>مرکز حرفه‌ای تغییر DNS و بررسی اینترنت</h1>
+          <p>انتخاب و مدیریت DNS، مشاهده DNS سیستم (با راهنمای دقیق)، DNS گیمینگ، تست سرعت چندمعیاره و نمایش مشخصات کامل اینترنت — همه در یک رابط سریع و حرفه‌ای.</p>
+          <div class="trust">
+            <span>🛡️ تمرکز بر امنیت و شفافیت</span>
+            <span>⚡ عملکرد سریع</span>
+            <span>🎮 بازی‌ها و سرویس‌ها</span>
+            <span>📊 مشخصات کامل اینترنت</span>
+          </div>
+          <div class="hero-actions">
+            <a href="#dns" class="btn btn-primary">شروع DNS Changer</a>
+            <a href="#speed" class="btn btn-outline">سنجش اینترنت</a>
+            <a href="#gaming" class="btn btn-outline">بازی‌ها و سرویس‌ها</a>
+          </div>
+          <div class="widget-grid">
+            <div class="w"><b id="wIp">—</b><small>IP عمومی</small></div>
+            <div class="w"><b id="wNet">—</b><small>وضعیت اتصال</small></div>
+            <div class="w"><b id="wDns">آماده</b><small>وضعیت DNS Hub</small></div>
+            <div class="w"><b>۹+</b><small>معیار سنجش</small></div>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="panel glass reveal">
+            <h3>نمای زنده شبکه</h3>
+            <p>وضعیت اتصال و ابزارهای DNS در یک نگاه.</p>
+            <div class="orbit" aria-hidden="true">
+              <div class="ring r1"><span class="sat" style="top:8px;left:50%"></span></div>
+              <div class="ring r2"><span class="sat" style="bottom:14px;right:14px;background:#67e8f9;box-shadow:0 0 12px rgba(34,211,238,.7)"></span></div>
+              <div class="ring r3"></div>
+              <div class="core">🌐</div>
+            </div>
+            <div class="widget-grid" style="grid-template-columns:1fr 1fr">
+              <div class="w"><small>سکو</small><b id="wPlat">—</b></div>
+              <div class="w"><small>بارگذاری</small><b id="wLoad">—</b></div>
+            </div>
+          </div>
+          <div class="panel glass reveal">
+            <h3>امنیت و شفافیت</h3>
+            <p>PKZ DNS روی ابزارهای DNS و نمایش مشخصات اینترنت تمرکز دارد. اعمال DNS روی سیستم از طریق برنامه انجام می‌شود.</p>
+            <div class="chips">
+              <span class="chip good">🛡️ شفاف</span>
+              <span class="chip">🔎 قابل بررسی</span>
+              <span class="chip">⚙️ DNS محور</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="track">
+    <span>⚡ DNS Changer هوشمند</span><span>🛡️ شفافیت و امنیت</span><span>🎮 بازی‌ها و سرویس‌ها</span><span>🌐 مشخصات اینترنت</span><span>📊 سنجش ۹ معیاره</span><span>⬇ دانلود PKZ DNS</span>
+    <span>⚡ DNS Changer هوشمند</span><span>🛡️ شفافیت و امنیت</span><span>🎮 بازی‌ها و سرویس‌ها</span><span>🌐 مشخصات اینترنت</span><span>📊 سنجش ۹ معیاره</span><span>⬇ دانلود PKZ DNS</span>
+  </div></div>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">مزایا</span>
+        <h2 class="section-title">چرا PKZ DNS؟</h2>
+        <p class="section-desc">ابزارهای DNSمحور با رابط حرفه‌ای، شفاف و کاربردی (بدون ادعاهای غیرواقعی).</p>
+      </div>
+      <div class="features-grid">
+        <div class="f-card glass reveal"><div class="f-ic"><span class="wiggle float-ic">🛡️</span></div><h3>امنیت و شفافیت</h3><p>نمایش شفاف وضعیت‌ها و ابزارها. PKZ DNS روی انتخاب/بررسی DNS و مشخصات اینترنت تمرکز دارد و از ادعاهای مبهم پرهیز می‌کند.</p></div>
+        <div class="f-card glass reveal"><div class="f-ic"><span class="wiggle float-ic">⚡</span></div><h3>پاسخ‌گویی سریع</h3><p>انتخاب DNS مناسب می‌تواند به بهبود Resolve و پاسخ‌گویی کمک کند؛ نتیجه نهایی به شبکه و مسیر شما بستگی دارد.</p></div>
+        <div class="f-card glass reveal"><div class="f-ic"><span class="wiggle float-ic">🌍</span></div><h3>DNSهای متنوع</h3><p>دسترسی به DNSهای عمومی و داخلی در یک نمای حرفه‌ای برای مقایسه، کپی و بررسی سریع.</p></div>
+        <div class="f-card glass reveal"><div class="f-ic"><span class="wiggle float-ic">📱</span></div><h3>چند پلتفرم</h3><p>نسخه‌های قابل دانلود برای ویندوز و اندروید جهت استفاده راحت‌تر و اعمال DNS در برنامه.</p></div>
+        <div class="f-card glass reveal"><div class="f-ic"><span class="wiggle float-ic">🔎</span></div><h3>مشخصات کامل اینترنت</h3><p>سنجش چندمعیاره (دانلود، آپلود، پینگ، نوسان، پایداری، کیفیت، IP و...) با مدیریت خطا و فال‌بک.</p></div>
+        <div class="f-card glass reveal"><div class="f-ic"><span class="wiggle float-ic">🎯</span></div><h3>استفاده آسان</h3><p>انتخاب DNS، کپی مقادیر، بررسی Resolve/پاسخ‌گویی و راهنمای مشاهده DNS سیستم — همه در چند کلیک.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dns">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">DNS Changer</span>
+        <h2 class="section-title">مدیریت و انتخاب DNS</h2>
+        <p class="section-desc">DNS مناسب را انتخاب، کپی و بررسی کنید. برای اعمال واقعی DNS روی سیستم/گوشی از برنامه PKZ DNS استفاده کنید.</p>
+      </div>
+      <div class="dns-grid">
+        <div class="card glass reveal">
+          <h3 style="margin:0 0 12px;font-size:17px">DNSهای پیشنهادی</h3>
+          <div class="presets" id="dnsPresets">
+            <div class="preset active" data-primary="1.1.1.1" data-secondary="1.0.0.1" data-name="Cloudflare" role="button" tabindex="0">
+              <div class="p-left"><div class="p-icon">⚡</div><div class="p-body"><div class="name">Cloudflare</div><div class="ip">1.1.1.1 / 1.0.0.1</div><div class="cap">پاسخ‌گویی سریع برای استفاده روزمره و وب‌گردی.</div><div class="p-tags"><span class="p-tag">سرعت</span><span class="p-tag">عمومی</span><span class="p-tag">پایداری</span></div></div></div><div class="tag">انتخاب</div>
+            </div>
+            <div class="preset" data-primary="8.8.8.8" data-secondary="8.8.4.4" data-name="Google" role="button" tabindex="0">
+              <div class="p-left"><div class="p-icon">🌍</div><div class="p-body"><div class="name">Google DNS</div><div class="ip">8.8.8.8 / 8.8.4.4</div><div class="cap">سازگاری بالا و رفتار قابل‌اعتماد در بسیاری از شبکه‌ها.</div><div class="p-tags"><span class="p-tag">سازگاری</span><span class="p-tag">عمومی</span></div></div></div><div class="tag">انتخاب</div>
+            </div>
+            <div class="preset" data-primary="9.9.9.9" data-secondary="149.112.112.112" data-name="Quad9" role="button" tabindex="0">
+              <div class="p-left"><div class="p-icon">🛡️</div><div class="p-body"><div class="name">Quad9</div><div class="ip">9.9.9.9 / 149.112.112.112</div><div class="cap">تمرکز بر امنیت و کاهش دسترسی به دامنه‌های مخرب شناخته‌شده.</div><div class="p-tags"><span class="p-tag">امنیت</span><span class="p-tag">محافظت</span></div></div></div><div class="tag">انتخاب</div>
+            </div>
+            <div class="preset" data-primary="94.140.14.14" data-secondary="94.140.15.15" data-name="AdGuard" role="button" tabindex="0">
+              <div class="p-left"><div class="p-icon">🚫</div><div class="p-body"><div class="name">AdGuard DNS</div><div class="ip">94.140.14.14 / 94.140.15.15</div><div class="cap">می‌تواند بخشی از تبلیغات/ردیاب‌ها را در سطح DNS محدود کند (بسته به دامنه).</div><div class="p-tags"><span class="p-tag">حریم خصوصی</span><span class="p-tag">فیلتر</span></div></div></div><div class="tag">انتخاب</div>
+            </div>
+            <div class="preset" data-primary="208.67.222.222" data-secondary="208.67.220.220" data-name="OpenDNS" role="button" tabindex="0">
+              <div class="p-left"><div class="p-icon">🔒</div><div class="p-body"><div class="name">OpenDNS</div><div class="ip">208.67.222.222 / 208.67.220.220</div><div class="cap">گزینه شناخته‌شده با تمرکز بر پایداری و قابلیت‌های کنترلی (بسته به سرویس).</div><div class="p-tags"><span class="p-tag">کنترل</span><span class="p-tag">پایداری</span></div></div></div><div class="tag">انتخاب</div>
+            </div>
+            <div class="preset" data-primary="185.228.168.9" data-secondary="185.228.169.9" data-name="CleanBrowsing" role="button" tabindex="0">
+              <div class="p-left"><div class="p-icon">🧼</div><div class="p-body"><div class="name">CleanBrowsing (Security)</div><div class="ip">185.228.168.9 / 185.228.169.9</div><div class="cap">فیلتر امنیتی برای کاهش تهدیدات شناخته‌شده؛ نتیجه بسته به نیاز شما متفاوت است.</div><div class="p-tags"><span class="p-tag">امنیت</span><span class="p-tag">فیلتر</span></div></div></div><div class="tag">انتخاب</div>
+            </div>
+            <div class="preset" data-primary="178.22.122.100" data-secondary="185.51.200.2" data-name="Shecan" role="button" tabindex="0">
+              <div class="p-left"><div class="p-icon">🇮🇷</div><div class="p-body"><div class="name">Shecan (داخلی)</div><div class="ip">178.22.122.100 / 185.51.200.2</div><div class="cap">گزینه داخلی؛ ممکن است برای برخی دسترسی‌ها/سرویس‌ها در شبکه‌های خاص مفید باشد.</div><div class="p-tags"><span class="p-tag">داخلی</span><span class="p-tag">دسترسی</span></div></div></div><div class="tag">انتخاب</div>
+            </div>
+            <div class="preset" data-primary="78.157.42.101" data-secondary="78.157.42.100" data-name="Electro" role="button" tabindex="0">
+              <div class="p-left"><div class="p-icon">🔌</div><div class="p-body"><div class="name">Electro (داخلی)</div><div class="ip">78.157.42.101 / 78.157.42.100</div><div class="cap">گزینه داخلی؛ عملکرد و نتیجه بسته به ISP، منطقه و سرویس متفاوت است.</div><div class="p-tags"><span class="p-tag">داخلی</span><span class="p-tag">تست محلی</span></div></div></div><div class="tag">انتخاب</div>
+            </div>
+          </div>
+        </div>
+        <div class="card glass reveal">
+          <h3 style="margin:0 0 12px;font-size:17px">ابزار DNS</h3>
+          <div class="dns-showcase">
+            <div class="dns-tile"><span class="wiggle">⚡</span> <span class="t">Cloudflare</span><div class="a">1.1.1.1</div><div class="d">پاسخ‌گویی سریع</div></div>
+            <div class="dns-tile"><span class="wiggle">🌍</span> <span class="t">Google</span><div class="a">8.8.8.8</div><div class="d">پایداری بالا</div></div>
+            <div class="dns-tile"><span class="wiggle">🛡️</span> <span class="t">Quad9</span><div class="a">9.9.9.9</div><div class="d">امنیت</div></div>
+            <div class="dns-tile"><span class="wiggle">🎮</span> <span class="t">گیمینگ/داخلی</span><div class="a">Shecan / Electro</div><div class="d">178.22.122.100 • 78.157.42.101</div></div>
+          </div>
+          <div class="dns-tools" style="margin-top:12px">
+            <div class="field"><label for="dnsPrimary">DNS اصلی</label><input id="dnsPrimary" class="input" value="1.1.1.1" dir="ltr" /></div>
+            <div class="field"><label for="dnsSecondary">DNS جایگزین</label><input id="dnsSecondary" class="input" value="1.0.0.1" dir="ltr" /></div>
+            <div class="tool-row">
+              <button class="btn btn-primary" id="dnsCopy" type="button">کپی DNS</button>
+              <button class="btn btn-outline" id="dnsPing" type="button">تست پاسخ‌گویی</button>
+              <button class="btn btn-outline" id="dnsUse" type="button">انتخاب همین</button>
+            </div>
+            <div class="result-box" id="dnsResult">نتیجه ابزار DNS اینجا نمایش داده می‌شود.</div>
+            <div class="note">اعمال واقعی DNS روی سیستم از طریق برنامه PKZ DNS انجام می‌شود.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gaming">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">بازی‌ها و سرویس‌ها</span>
+        <h2 class="section-title">راهنمای DNS برای بازی‌ها و سرویس‌های محبوب</h2>
+        <p class="section-desc">DNS مناسب می‌تواند روی Resolve، ورود، پچ/دانلود، فروشگاه و اتصال اولیه سرویس‌ها اثر بگذارد. پینگ داخل بازی بیشتر به مسیر شبکه/ISP بستگی دارد؛ برای نتیجه بهتر چند DNS را در شرایط واقعی تست کنید.</p>
+      </div>
+      <div class="card glass reveal">
+        <div class="games">
+          <div class="game-chip"><div class="ic">🎯</div><div><b>Valorant / Riot</b><span>کمک به Resolve سریع‌تر سرویس‌های لاگین، احراز هویت و آپدیت. اگر اتصال اولیه کند است، DNS عمومی پایدار (مانند Cloudflare/Google) را تست کنید.</span><span class="gtip">اثر اصلی: ورود/سرویس‌ها</span></div></div>
+          <div class="game-chip"><div class="ic">🔫</div><div><b>CS2 / Steam</b><span>برای Steam، Community، اینونتوری و سرویس‌های وابسته مفید است. DNS پایدار معمولاً تجربه بهتری در Resolve دامنه‌ها می‌دهد.</span><span class="gtip">اثر اصلی: Steam/Community</span></div></div>
+          <div class="game-chip"><div class="ic">🏆</div><div><b>PUBG</b><span>می‌تواند روی مچ‌میکینگ، احراز هویت و دسترسی به سرویس‌ها اثر بگذارد. در صورت خطای دامنه/اتصال، DNS جایگزین را امتحان کنید.</span><span class="gtip">اثر اصلی: سرویس/مچ‌میکینگ</span></div></div>
+          <div class="game-chip"><div class="ic">🛡️</div><div><b>Fortnite / Epic</b><span>مرتبط با سرویس‌های Epic، لانچر و بروزرسانی‌ها. DNS مناسب گاهی خطاهای Resolve/دسترسی را کاهش می‌دهد.</span><span class="gtip">اثر اصلی: لانچر/آپدیت</span></div></div>
+          <div class="game-chip"><div class="ic">🌀</div><div><b>League of Legends</b><span>کمک به لاگین، پچ و سرویس‌های Riot. نتیجه بسته به منطقه، سرور و ISP متفاوت است؛ مقایسه چند DNS مفید است.</span><span class="gtip">اثر اصلی: لاگین/پچ</span></div></div>
+          <div class="game-chip"><div class="ic">⚔️</div><div><b>Call of Duty</b><span>برای سرویس‌های آنلاین، حساب کاربری و دانلود محتوا. DNS امن/سریع را در زمان‌های مختلف شبکه تست کنید.</span><span class="gtip">اثر اصلی: سرویس/دانلود</span></div></div>
+          <div class="game-chip"><div class="ic">🚀</div><div><b>Apex / Rocket League</b><span>مربوط به سرویس‌های آنلاین و مچ‌میکینگ؛ DNS می‌تواند Resolve اولیه را بهتر کند اما جایگزین بهینه‌سازی مسیر شبکه نیست.</span><span class="gtip">اثر اصلی: سرویس آنلاین</span></div></div>
+          <div class="game-chip"><div class="ic">🎮</div><div><b>کنسول/استور</b><span>برای PlayStation/Xbox Store و دانلودها، DNS گاهی به Resolve بهتر کمک می‌کند؛ سرعت دانلود به مسیر و CDN هم وابسته است.</span><span class="gtip">اثر اصلی: استور/دانلود</span></div></div>
+          <div class="game-chip"><div class="ic">💬</div><div><b>Discord / چت صوتی</b><span>اتصال اولیه و Resolve دامنه‌ها می‌تواند پایدارتر شود. اگر اتصال ناموفق بود، DNS جایگزین یا داخلی را بسته به شرایط تست کنید.</span><span class="gtip">اثر اصلی: اتصال اولیه</span></div></div>
+        </div>
+        <div class="note"><b>نکته شفاف:</b> DNS معمولاً روی <b>Resolve نام دامنه</b> اثر می‌گذارد، نه کاهش قطعی پینگ داخل بازی. برای بهترین نتیجه، چند DNS (عمومی/داخلی) را تست کنید. در برنامه <b>PKZ DNS</b> (ویندوز/اندروید) می‌توانید DNS را سریع اعمال و مقایسه کنید.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="speed">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">مشخصات اینترنت</span>
+        <h2 class="section-title">سنجش کامل سرعت و وضعیت اینترنت</h2>
+        <p class="section-desc">دانلود، آپلود، پینگ، نوسان، پایداری، کیفیت، مسیر، IP و زمان تست — با مدیریت خطا و فال‌بک.</p>
+      </div>
+      <div class="speed-shell glass reveal">
+        <div class="speed-hero">
+          <div>
+            <div class="speed-display" id="speedValue">—</div>
+            <div class="speed-unit" id="speedUnit">Mbps (دانلود)</div>
+            <div class="gauge"><i id="speedFill"></i></div>
+            <div class="tool-row">
+              <button class="btn btn-primary" id="startSpeed">شروع سنجش کامل</button>
+              <button class="btn btn-outline" id="stopSpeed" type="button">توقف</button>
+            </div>
+            <div class="speed-status" id="speedStatus">آماده برای سنجش</div>
+          </div>
+          <div class="ringbox"><div class="ringin"><b id="ringPing">—</b><small>ms پینگ</small></div></div>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span class="l">دانلود</span><b class="v" id="mDownload">—</b><span class="s">Mbps</span></div>
+          <div class="metric"><span class="l">آپلود</span><b class="v" id="mUpload">—</b><span class="s">Mbps</span></div>
+          <div class="metric"><span class="l">پینگ</span><b class="v" id="mPing">—</b><span class="s">ms</span></div>
+          <div class="metric"><span class="l">نوسان</span><b class="v" id="mJitter">—</b><span class="s">ms</span></div>
+          <div class="metric"><span class="l">پایداری</span><b class="v" id="mStability">—</b><span class="s">%</span></div>
+          <div class="metric"><span class="l">کیفیت</span><b class="v" id="mQuality">—</b><span class="s">score</span></div>
+          <div class="metric"><span class="l">مسیر/سرور</span><b class="v" id="mServer">—</b><span class="s">route</span></div>
+          <div class="metric"><span class="l">IP عمومی</span><b class="v" id="mIP">—</b><span class="s">ip</span></div>
+          <div class="metric"><span class="l">زمان تست</span><b class="v" id="mTime">—</b><span class="s">duration</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gadgets">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">ابزارها و گجت‌ها</span>
+        <h2 class="section-title">گجت‌های DNS و مشخصات اتصال</h2>
+      </div>
+      <div class="gadgets">
+        <div class="g-card glass reveal"><div class="ic">🖥️</div><h4>DNS سیستم</h4><p>وضعیت DNS تنظیم‌شده روی دستگاه</p><div class="val" id="gSysDns" style="direction:rtl;text-align:right;font-size:13px;line-height:1.7">مرورگر به دلایل امنیتی نمی‌تواند DNS سیستم را مستقیم بخواند. مقدار دقیق در تنظیمات سیستم/برنامه PKZ DNS قابل مشاهده است.</div><div class="sysdns-actions"><button class="btn btn-outline" id="sysDnsHelp" type="button" style="padding:8px 12px;font-size:12px">راهنمای مشاهده</button><button class="btn btn-outline" id="sysDnsCopy" type="button" style="padding:8px 12px;font-size:12px">کپی DNS انتخابی</button></div><div class="result-box" id="sysDnsBox" style="display:none;margin-top:10px;direction:rtl;text-align:right"></div></div>
+        <div class="g-card glass reveal"><div class="ic">🧩</div><h4>DNS انتخابی</h4><p>پروفایل فعال در صفحه</p><div class="val" id="gProfile">Cloudflare</div></div>
+        <div class="g-card glass reveal"><div class="ic">📡</div><h4>وضعیت اتصال</h4><p>مرورگر/شبکه</p><div class="val" id="gOnline">—</div></div>
+        <div class="g-card glass reveal"><div class="ic">🌍</div><h4>IP عمومی</h4><p>آدرس دیده‌شده</p><div class="val" id="gIP">—</div></div>
+        <div class="g-card glass reveal"><div class="ic">⏱️</div><h4>پاسخ DNS/شبکه</h4><p>آخرین بررسی</p><div class="val" id="gDnsMs">—</div></div>
+        <div class="g-card glass reveal"><div class="ic">🛡️</div><h4>شفافیت</h4><p>وضعیت نمایش اطلاعات</p><div class="val" style="direction:rtl;text-align:right;font-size:13px">بدون ادعای غیرواقعی؛ نتایج وابسته به شبکه</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-badge">دانلود</span>
+        <h2 class="section-title">دانلود PKZ DNS</h2>
+        <p class="section-desc">برای اعمال DNS روی سیستم از نسخه برنامه استفاده کنید.</p>
+      </div>
+      <div class="dl">
+        <div class="dl-box glass reveal">
+          <h3 style="margin:0 0 6px">نسخه‌های رسمی</h3>
+          <p style="margin:0;color:var(--muted)">دانلود مستقیم فایل‌ها.</p>
+          <div class="dl-actions">
+            <a class="btn btn-primary" href="downloads/windows/PKZ-DNS-Windows.exe" download>دانلود ویندوز (تک‌فایل EXE)</a>
+            <a class="btn btn-outline" href="downloads/android/PKZ-DNS-Android.apk" download>دانلود اندروید (APK)</a>
+          </div>
+          <div class="note">نام فایل‌های فعلی ممکن است همچنان NetSwitch باشد؛ محتوای سایت با برند PKZ DNS به‌روز شده است.</div>
+        </div>
+        <div class="dl-box glass reveal">
+          <div style="display:flex;flex-direction:column;justify-content:center;min-height:100%;text-align:right;direction:rtl">
+            <h3 style="margin:0 0 10px;font-size:17px">حقوق و سازنده</h3>
+            <p style="margin:0;color:#e0f2fe;font-size:14.5px;line-height:2;font-weight:700">حق ما محفوظ است<br><span style="color:var(--muted);font-weight:600">سازنده سایت: پارسا کامکار</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+      <div style="display:flex;align-items:center;gap:10px"><div class="logo-mark" style="width:36px;height:36px;border-radius:10px">PKZ</div><b>PKZ DNS</b></div>
+      <div style="text-align:left;direction:rtl">حق ما محفوظ است • سازنده: پارسا کامکار</div>
+    </div>
+  </footer>
+
+  <style>
+    /* ad slot */
+    /* دسکتاپ: پایین-راست، ریزتر و دور از محتوای اصلی */
+    #ad-slot{
+      position:fixed;right:14px;bottom:14px;top:auto;
+      width:190px;z-index:70;
+      cursor:grab;user-select:none;-webkit-user-select:none;
+      touch-action:none;-webkit-touch-callout:none;-webkit-user-drag:none;
+      border-radius:14px;padding:1px;
+      background:linear-gradient(135deg,rgba(103,232,249,.45),rgba(14,165,233,.12),rgba(34,211,238,.35));
+      box-shadow:0 16px 40px -24px rgba(0,0,0,.75),0 0 26px -16px rgba(34,211,238,.28);
+      animation:adFloat 5.5s ease-in-out infinite;
+    }
+    #ad-slot.dragging{cursor:grabbing;animation:none}
+    #ad-slot .ad-in{position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(180deg,rgba(8,13,28,.94),rgba(5,10,22,.97));padding:9px 11px;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center}
+    #ad-slot .ad-in::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.05) 45%,transparent 70%);transform:translateX(-140%);animation:adSweep 4.5s ease-in-out infinite;pointer-events:none}
+    #ad-slot .ad-title{position:relative;font-size:13px;font-weight:900;color:#e0f2fe;letter-spacing:.2px;line-height:1.5}
+    #ad-slot .ad-sub{position:relative;margin-top:2px;font-size:10px;color:var(--muted);font-weight:700;line-height:1.5}
+    #ad-slot .ad-badge{position:absolute;top:5px;right:6px;font-size:8.5px;font-weight:900;color:#042028;background:linear-gradient(135deg,#67e8f9,#22d3ee);padding:1px 5px;border-radius:999px;z-index:2}
+    @keyframes adFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+    @keyframes adSweep{0%,55%,100%{transform:translateX(-140%)}25%{transform:translateX(140%)}}
+    /* support bot */
+    #pkz-support{position:fixed;left:14px;bottom:16px;z-index:75;font-family:inherit}
+    #sup-btn{width:54px;height:54px;border-radius:50%;border:1px solid rgba(103,232,249,.28);background:linear-gradient(135deg,var(--primary),var(--primary2));color:#042028;font-size:24px;cursor:pointer;box-shadow:0 18px 40px -18px rgba(14,165,233,.6);display:grid;place-items:center;transition:transform .2s}
+    #sup-btn:hover{transform:translateY(-2px) scale(1.03)}
+    #sup-panel{position:absolute;left:0;bottom:64px;width:min(360px,calc(100vw - 28px));display:none;background:linear-gradient(180deg,rgba(10,14,26,.98),rgba(6,10,20,.99));border:1px solid rgba(255,255,255,.1);border-radius:20px;box-shadow:0 30px 80px -30px rgba(0,0,0,.85);overflow:hidden;direction:rtl;text-align:right}
+    #sup-panel.open{display:block;animation:revealIn .22s ease}
+    @keyframes revealIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .sup-head{padding:13px 14px;background:rgba(14,165,233,.1);border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:10px}
+    .sup-head b{font-size:14px;color:#fff}.sup-head small{display:block;font-size:11px;color:var(--muted)}
+    .sup-body{padding:12px;max-height:300px;overflow:auto}
+    .sup-msg{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:10px 11px;font-size:12.8px;color:#e5e7eb;line-height:1.8;margin-bottom:8px}
+    .sup-msg.user{background:rgba(34,211,238,.1);border-color:rgba(103,232,249,.18);color:#cffafe}
+    .sup-msg.bot b{color:#fff}
+    .sup-actions{display:flex;flex-wrap:wrap;gap:7px;padding:0 12px 10px}
+    .sup-q{border:1px solid rgba(103,232,249,.18);background:rgba(34,211,238,.06);color:#cffafe;border-radius:999px;padding:7px 11px;font:700 12px inherit;cursor:pointer}
+    .sup-q:hover{background:rgba(34,211,238,.12)}
+    .sup-input{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02)}
+    .sup-input input{flex:1;min-width:0;background:rgba(2,6,23,.5);border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:12px;padding:10px 11px;font:inherit;font-size:13px;outline:none}
+    .sup-input input:focus{border-color:rgba(103,232,249,.35)}
+    .sup-input button{border:none;border-radius:12px;padding:10px 13px;font:800 13px inherit;cursor:pointer;background:linear-gradient(135deg,var(--primary),var(--primary2));color:#042028}
+    /* ===== موبایل ===== */
+    @media (max-width:900px){
+      section{padding:44px 0}
+      .hero{padding:20px 0 28px}
+      .hero-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+      .hero-main{padding:24px 20px;border-radius:22px}
+      .hero-side{grid-template-columns:minmax(0,1fr)}
+      .dns-grid,.dl,.speed-hero{grid-template-columns:minmax(0,1fr);gap:12px}
+      .widget-grid,.gadgets,.games,.features-grid,.dns-showcase{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .presets,.gaming-dns,.metrics{grid-template-columns:minmax(0,1fr)}
+      .card,.panel,.speed-shell,.dl-box{padding:16px}
+    }
+
+    @media (max-width:760px){
+      .container{padding:0 14px}
+      .navbar{position:sticky}
+      .nav-wrap{min-height:60px;gap:10px;justify-content:space-between}
+      .nav-links,.nav-btn{display:none}
+      .nav-toggle{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0}
+      .nav-toggle span{margin:3px 0;width:22px}
+      .nav-links.active{
+        display:flex;position:absolute;top:calc(100% + 8px);right:14px;left:14px;
+        flex-direction:column;gap:2px;padding:10px;
+        background:rgba(8,13,28,.99);border:1px solid var(--line);border-radius:16px;
+        box-shadow:0 20px 50px -20px rgba(0,0,0,.8);z-index:90;
+      }
+      .nav-links.active li{width:100%}
+      .nav-links.active a{display:block;padding:12px 14px;border-radius:11px;color:#e5e7eb;font-size:14px}
+      .nav-links.active a:hover{background:rgba(255,255,255,.06)}
+
+      .hero h1{font-size:clamp(23px,6.4vw,32px);line-height:1.35;margin:14px 0 10px}
+      .hero p{font-size:14px;line-height:1.95}
+      .kicker{font-size:11.5px;padding:7px 11px}
+      .hero-actions{gap:8px}
+      .hero-actions .btn,.btn{flex:1 1 auto;min-height:46px;padding:12px 14px;font-size:13.5px;border-radius:13px}
+      .hero-actions .btn{flex:1 1 calc(50% - 4px)}
+      .trust span{font-size:11px;padding:6px 9px}
+
+      .section-title{font-size:clamp(20px,5.4vw,26px)}
+      .section-desc{font-size:13px;line-height:1.9}
+
+      .widget-grid,.gadgets,.games,.features-grid,.dns-showcase{grid-template-columns:minmax(0,1fr);gap:9px}
+      .w{padding:11px 13px}
+      .w b{font-size:15px}
+
+      /* در موبایل تبلیغ به‌عنوان لایه ثابت حذف می‌شود تا روی لمس
+         یا اسکرول صفحه هیچ تداخل یا پوشش ناخواسته‌ای ایجاد نکند. */
+      #ad-slot{display:none !important}
+
+      #pkz-support{left:10px;bottom:12px}
+      #sup-btn{width:48px;height:48px;font-size:21px}
+      #sup-panel{position:fixed;left:8px;right:8px;bottom:70px;width:auto;max-width:none}
+      #back-to-top{left:auto;right:12px;bottom:12px;width:42px;height:42px}
+
+      .preset{padding:12px}
+      .p-icon{width:36px;height:36px;font-size:17px}
+      .metric .v{font-size:16px}
+      .speed-display{font-size:clamp(32px,11vw,44px)}
+      .ringbox{width:112px;height:112px;margin:0 auto}
+      .ringin b{font-size:21px}
+      .marquee .track span{font-size:12px}
+      footer{padding:20px 0;font-size:12px}
+    }
+
+    @media (max-width:400px){
+      .container{padding:0 11px}
+      .hero-main{padding:20px 16px}
+      #ad-slot{width:104px;bottom:70px;right:8px}
+      .hero-actions .btn{flex:1 1 100%}
+    }
+
+    /* ===== لمس ===== */
+    @media (hover:none),(pointer:coarse){
+      #ad-slot{
+        display:none !important;
+        pointer-events:none !important;
+        animation:none !important;
+        transform:none !important;
+        touch-action:auto !important;
+      }
+      #ad-slot .ad-in{transform:none !important}
+      #ad-slot .ad-in::before{animation:none;display:none}
+      .aurora{animation:none;filter:none !important;opacity:.14;transform:none !important}
+      #fx-canvas{display:none !important}
+      body::before{mask-image:none !important;-webkit-mask-image:none !important;opacity:.22}
+      .navbar,.glass,#back-to-top,#sup-panel,.metric,.w,.f-card,.g-card,.dns-tile,.preset,.game-chip,.dl-box{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+      .navbar{background:rgba(4,6,11,.97) !important;box-shadow:none}
+      .glass{background:linear-gradient(180deg,rgba(17,22,38,.98),rgba(10,13,22,.99)) !important}
+      #back-to-top{background:rgba(10,14,24,.96) !important}
+      #sup-panel{background:linear-gradient(180deg,rgba(10,14,26,.99),rgba(6,10,20,1)) !important}
+      *{ -webkit-tap-highlight-color: transparent; }
+      /* لمس هدف‌ها بزرگ‌تر */
+      .btn,.preset,.sup-q,.nav-toggle,.p-tag{min-height:40px}
+    }
+  </style>
+  <div id="ad-slot" aria-label="محل تبلیغ">
+    <div class="ad-in">
+      <span class="ad-badge">AD</span>
+      <div><div class="ad-title">محل تبلیغ شما</div><div class="ad-sub">برای رزرو این فضا تماس بگیرید</div></div>
+    </div>
+  </div>
+  <div id="pkz-support">
+    <div id="sup-panel" role="dialog" aria-label="پشتیبانی">
+      <div class="sup-head"><div style="font-size:22px">🤖</div><div><b>ربات پشتیبان PKZ DNS</b><small>پاسخ خودکار به سوالات شما</small></div></div>
+      <div class="sup-body" id="sup-body">
+        <div class="sup-msg bot">سلام! من ربات پشتیبان <b>PKZ DNS</b> هستم. سوال خود را بنویسید یا یکی از گزینه‌ها را انتخاب کنید.</div>
+      </div>
+      <div class="sup-actions" id="sup-actions">
+        <button class="sup-q" data-q="DNS چیست؟">DNS چیست؟</button>
+        <button class="sup-q" data-q="چطور DNS اعمال کنم؟">اعمال DNS</button>
+        <button class="sup-q" data-q="دانلود برنامه">دانلود</button>
+        <button class="sup-q" data-q="DNS برای بازی خوب است؟">DNS و بازی</button>
+        <button class="sup-q" data-q="اندروید صفحه خالی">مشکل اندروید</button>
+        <button class="sup-q" data-q="ویندوز اجرا نمی‌شود">مشکل ویندوز</button>
+      </div>
+      <div class="sup-input">
+        <input id="sup-in" type="text" placeholder="سوال خود را بنویسید…" autocomplete="off" />
+        <button id="sup-send" type="button">ارسال</button>
+      </div>
+    </div>
+    <button id="sup-btn" aria-label="پشتیبانی">🤖</button>
+  </div>
+  <script>
+  /* ===== inline cursor — جایگزین assets/js/main.js که وجود نداشت ===== */
+  (function(){
+    var dot=document.getElementById('cursor-dot'), out=document.getElementById('cursor-outline');
+    if(!dot||!out) return;
+    var fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!fine){ dot.style.display='none'; out.style.display='none'; return; }
+    document.body.classList.add('cursor-enabled');
+    var mx=-200,my=-200,ox=-200,oy=-200;
+    function show(){ dot.style.opacity=1; out.style.opacity=1; }
+    function hide(){ dot.style.opacity=0; out.style.opacity=0; }
+    hide();
+    var lastTrail=0;
+    function trail(x,y){
+      if(reduced) return;
+      var now=performance.now(); if(now-lastTrail<42) return; lastTrail=now;
+      var d=document.createElement('div'); d.className='cursor-trail';
+      d.style.left=x+'px'; d.style.top=y+'px';
+      document.body.appendChild(d);
+      setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },560);
+    }
+    document.addEventListener('mousemove', function(e){
+      mx=e.clientX; my=e.clientY; show();
+      dot.style.left=mx+'px'; dot.style.top=my+'px';
+      trail(mx,my);
+    }, {passive:true});
+    document.addEventListener('mouseleave', hide);
+    document.addEventListener('mouseenter', show);
+    function animLoop(){
+      ox+=(mx-ox)*0.2; oy+=(my-oy)*0.2;
+      out.style.left=ox+'px'; out.style.top=oy+'px';
+      requestAnimationFrame(animLoop);
+    }
+    if(!reduced) animLoop();
+    var hoverSel='a,button,[role="button"],input,textarea,select,.preset,.f-card,.game-chip,.dns-tile,.metric,.w,.g-card,.chip,.sup-q';
+    document.addEventListener('mouseover', function(e){
+      var t=e.target;
+      if(t.closest && t.closest(hoverSel)) document.body.classList.add('cursor-hover');
+      else document.body.classList.remove('cursor-hover');
+      if(t.closest && t.closest('input,textarea')) document.body.classList.add('cursor-text');
+      else document.body.classList.remove('cursor-text');
+    }, {passive:true});
+    document.addEventListener('mousedown', function(e){
+      document.body.classList.add('cursor-down');
+      if(!reduced){
+        var b=document.createElement('div'); b.className='cursor-burst';
+        b.style.left=e.clientX+'px'; b.style.top=e.clientY+'px';
+        document.body.appendChild(b);
+        setTimeout(function(){ if(b.parentNode) b.parentNode.removeChild(b); },520);
+      }
+    }, {passive:true});
+    document.addEventListener('mouseup', function(){ document.body.classList.remove('cursor-down'); }, {passive:true});
+    document.addEventListener('mouseleave', function(){ document.body.classList.remove('cursor-hover','cursor-down'); });
+  })();
+  </script>
+  <script>
+  (function(){
+    var c=document.getElementById('fx-canvas');
+    if(c&&c.getContext&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){var ctx=c.getContext('2d'),w,h,pts=[],n=((document.documentElement.clientWidth||window.innerWidth)<700?24:42),paused=false;function rs(){var cw=document.documentElement.clientWidth||window.innerWidth,ch=document.documentElement.clientHeight||window.innerHeight;if(cw<640){c.style.display='none';return;}c.style.display='block';w=c.width=Math.max(1,Math.floor(cw));h=c.height=Math.max(1,Math.floor(ch))}addEventListener('resize',rs,{passive:true});document.addEventListener('visibilitychange',function(){paused=document.hidden});rs();for(var i=0;i<n;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.26,vy:(Math.random()-.5)*.26,r:Math.random()*1.6+.5,a:Math.random()*0.38+.1});(function step(){if(!paused&&c.style.display!=='none'){ctx.clearRect(0,0,w,h);for(var i=0;i<pts.length;i++){var p=pts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(125,211,252,'+p.a+')';ctx.fill();for(var j=i+1;j<pts.length;j++){var q=pts[j],dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;if(d<10000){d=Math.sqrt(d);ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle='rgba(34,211,238,'+(0.085*(1-d/100))+')';ctx.lineWidth=1;ctx.stroke();}}}}requestAnimationFrame(step)})();} else if(c){c.style.display='none';}
+    // ===== reveal: هر خطایی نباید صفحه را خالی/سیاه بگذارد =====
+    document.documentElement.classList.add('js-ready');
+    (function(){
+      var nodes=document.querySelectorAll('.reveal');
+      function showAll(){ for(var i=0;i<nodes.length;i++) nodes[i].classList.add('in'); }
+      // شبکه‌ی اطمینان: اگر تا ۲.۵ ثانیه چیزی نمایش داده نشد، همه را نشان بده
+      var safety = setTimeout(showAll, 2500);
+      if(!('IntersectionObserver' in window)){ clearTimeout(safety); showAll(); return; }
+      try{
+        var io=new IntersectionObserver(function(es){
+          es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+        },{threshold:.05, rootMargin:'0px 0px -5% 0px'});
+        for(var i=0;i<nodes.length;i++) io.observe(nodes[i]);
+        setTimeout(function(){ clearTimeout(safety); showAll(); }, 2500);
+      }catch(err){ clearTimeout(safety); showAll(); }
+    })();
+    var $=function(id){return document.getElementById(id)};
+    if($('wPlat')) $('wPlat').textContent=(navigator.platform||'—');
+    function updOnline(){ if($('gOnline')) $('gOnline').textContent=navigator.onLine?'آنلاین':'آفلاین'; if($('wNet')) $('wNet').textContent=(navigator.onLine?'آنلاین':'آفلاین') + ((navigator.connection&&navigator.connection.effectiveType)?' • '+navigator.connection.effectiveType:''); } updOnline(); addEventListener('online',updOnline); addEventListener('offline',updOnline);
+    if($('wLoad')) { try{ var navp=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]; if(navp&&navp.duration) $('wLoad').textContent=Math.round(navp.duration)+' ms'; else if(performance.timing&&performance.timing.loadEventEnd) $('wLoad').textContent=Math.max(0,performance.timing.loadEventEnd-performance.timing.navigationStart)+' ms'; }catch(e){} }
+    (async function(){ var ip=null; try{ var r=await fetch('https://api.ipify.org?format=json',{cache:'no-store'}); var j=await r.json(); if(j&&j.ip) ip=j.ip; }catch(e){ try{ var r2=await fetch('https://1.1.1.1/cdn-cgi/trace',{cache:'no-store'}); var t=await r2.text(); var m=t.match(/ip=([^\n]+)/); if(m) ip=m[1].trim(); }catch(_){} } if(ip){ if($('wIp')) $('wIp').textContent=ip; if($('gIP')) $('gIP').textContent=ip; } })();
+    var dp=$('dnsPrimary'), ds=$('dnsSecondary'), dres=$('dnsResult'), gprof=$('gProfile'), gdms=$('gDnsMs');
+    document.querySelectorAll('#dnsPresets .preset').forEach(function(el){ el.addEventListener('click', function(){ if(dp) dp.value=el.getAttribute('data-primary')||''; if(ds) ds.value=el.getAttribute('data-secondary')||''; if(gprof) gprof.textContent=el.getAttribute('data-name')||'DNS'; if(dres) dres.textContent='DNS انتخاب شد: '+(el.getAttribute('data-name')||'')+'\nPrimary: '+dp.value+'\nSecondary: '+ds.value; if($('wDns')) $('wDns').textContent='انتخاب شد'; }); });
+    async function copyTxt(txt, target, ok){ try{ await navigator.clipboard.writeText(txt); if(target) target.textContent=ok+'\n'+txt; }catch(e){ if(target) target.textContent=txt; } }
+    if($('dnsCopy')) $('dnsCopy').addEventListener('click', function(){ copyTxt('Primary: '+(dp?dp.value:'')+'\nSecondary: '+(ds?ds.value:''), dres, 'کپی شد:'); });
+    if($('sysDnsHelp')) $('sysDnsHelp').addEventListener('click', function(){ var b=$('sysDnsBox'); if(!b) return; var show=b.style.display==='none'; b.style.display=show?'block':'none'; b.textContent=show?('ویندوز (PowerShell/CMD):\nGet-DnsClientServerAddress -AddressFamily IPv4\nیا: ipconfig /all\n\nاندروید:\nSettings > Network & Internet > (Wi‑Fi/Network) > DNS\n\nتوجه: مرورگر نمی‌تواند DNS سیستم را مستقیم بخواند؛ مقدار دقیق در تنظیمات سیستم/برنامه PKZ DNS قابل مشاهده است.'):''; });
+    if($('sysDnsCopy')) $('sysDnsCopy').addEventListener('click', function(){ var txt='Primary: '+(dp?dp.value:'')+'\nSecondary: '+(ds?ds.value:''); var b=$('sysDnsBox'); if(b){b.style.display='block';} copyTxt(txt,b,'DNS انتخابی کپی شد:'); });
+    if($('dnsCheck')) $('dnsCheck').addEventListener('click', async function(){ if(dres) dres.textContent='در حال بررسی Resolve...'; try{ var t0=performance.now(); var r=await fetch('https://cloudflare-dns.com/dns-query?name=example.com&type=A',{headers:{'accept':'application/dns-json'},cache:'no-store'}); var ms=Math.round(performance.now()-t0); var j=await r.json(); var ans=(j.Answer&&j.Answer[0]&&j.Answer[0].data)?j.Answer[0].data:'OK'; if(dres) dres.textContent='پاسخ دریافت شد ('+ms+' ms)\nexample.com -> '+ans; if(gdms) gdms.textContent=ms+' ms'; if($('wDns')) $('wDns').textContent='بررسی شد'; }catch(e){ if(dres) dres.textContent='بررسی ناموفق بود (محدودیت شبکه/CORS). DNS انتخابی همچنان قابل کپی است.'; } });
+    if($('dnsPing')) $('dnsPing').addEventListener('click', async function(){ if(dres) dres.textContent='در حال تست پاسخ‌گویی...'; var t0=performance.now(); try{ await fetch('https://cloudflare.com/cdn-cgi/trace?t='+Date.now(),{cache:'no-store',mode:'no-cors'}); var ms=Math.round(performance.now()-t0); if(dres) dres.textContent='پاسخ‌گویی شبکه ثبت شد (~'+ms+' ms).'; if(gdms) gdms.textContent=ms+' ms'; }catch(e){ if(dres) dres.textContent='تست پاسخ‌گویی ناموفق بود.'; } });
+  })();
+  </script>
+  <script>
+  (function(){
+    var $ = function(id){ return document.getElementById(id); };
+    var startBtn=$('startSpeed'), stopBtn=$('stopSpeed'), status=$('speedStatus');
+    var fill=$('speedFill'), val=$('speedValue'), unit=$('speedUnit'), ringPing=$('ringPing');
+    var m={d:$('mDownload'),u:$('mUpload'),p:$('mPing'),j:$('mJitter'),s:$('mStability'),q:$('mQuality'),sv:$('mServer'),ip:$('mIP'),t:$('mTime')};
+    var ctrl=null, running=false;
+    var fa=function(n,d){ if(n==null||!isFinite(n)) return '—'; var s=Number(n).toFixed(d==null?1:d); return s.replace('.', '٫'); };
+    function setStatus(t){ if(status) status.textContent=t; }
+    function setProgress(p){ if(fill) fill.style.width=Math.max(0,Math.min(100,p))+'%'; }
+    function aborted(){ return ctrl && ctrl.signal && ctrl.signal.aborted; }
+    function throwIfAborted(){ if(aborted()){ var e=new Error('aborted'); e.name='AbortError'; throw e; } }
+    function resetMetrics(){ var keys=['d','u','p','j','s','q','sv','ip','t']; for(var i=0;i<keys.length;i++){ if(m[keys[i]]) m[keys[i]].textContent='—'; } if(ringPing) ringPing.textContent='—'; if(val) val.textContent='—'; setProgress(0); }
+    async function timedFetch(url,opts,ms){ var local=new AbortController(); var timeout=setTimeout(function(){ try{local.abort()}catch(_){} }, ms||12000); var onAbort=function(){ try{local.abort()}catch(_){} }; if(ctrl&&ctrl.signal){ if(ctrl.signal.aborted) onAbort(); else ctrl.signal.addEventListener('abort',onAbort,{once:true}); } try{ var o=Object.assign({cache:'no-store',mode:'cors',credentials:'omit'},opts||{}); o.signal=local.signal; return await fetch(url,o);} finally { clearTimeout(timeout); if(ctrl&&ctrl.signal) try{ctrl.signal.removeEventListener('abort',onAbort)}catch(_){} } }
+    async function measurePing(samples){ var endpoints=['https://speed.cloudflare.com/__down?bytes=0&t=','https://cloudflare.com/cdn-cgi/trace?t=']; var times=[],fails=0; for(var i=0;i<samples;i++){ throwIfAborted(); var ok=false,t0=performance.now(); for(var e=0;e<endpoints.length&&!ok;e++){ try{ var r=await timedFetch(endpoints[e]+Date.now()+'-'+i+'-'+e,{method:'GET'},4500); if(r&&(r.ok||r.type==='opaque')){times.push(performance.now()-t0);ok=true;} else fails++; }catch(err){ if(err&&err.name==='AbortError'&&aborted()) throw err; } } if(!ok) fails++; await new Promise(function(res){setTimeout(res,110)});} if(!times.length) return {ping:null,jitter:null,stability:0}; times.sort(function(a,b){return a-b}); var min=times[0]; var jit=times.length>1?times.slice(1).reduce(function(a,v,i){return a+Math.abs(v-times[i]);},0)/(times.length-1):0; var attempts=times.length+Math.max(0,fails-times.length); return {ping:min,jitter:jit,stability:Math.max(0,Math.min(100,Math.round((times.length/Math.max(1,attempts))*100)))}; }
+    async function measureDownload(){ var tests=[{bytes:1*1024*1024,ms:12000},{bytes:4*1024*1024,ms:18000},{bytes:8*1024*1024,ms:25000}]; for(var i=0;i<tests.length;i++){ throwIfAborted(); var t=tests[i],t0=performance.now(); try{ var r=await timedFetch('https://speed.cloudflare.com/__down?bytes='+t.bytes+'&t='+Date.now()+'-'+i,{method:'GET'},t.ms); if(!r||!r.ok) continue; var buf=await r.arrayBuffer(); var sec=Math.max((performance.now()-t0)/1000,0.001); var got=buf&&buf.byteLength?buf.byteLength:t.bytes; var mbps=(got*8)/1e6/sec; if(isFinite(mbps)&&mbps>0) return {mbps:mbps,ok:true}; }catch(e){ if(e&&e.name==='AbortError'&&aborted()) throw e; } } return {mbps:null,ok:false}; }
+    async function measureUpload(){ var tests=[512*1024,1024*1024,2*1024*1024]; for(var i=0;i<tests.length;i++){ throwIfAborted(); var size=tests[i]; try{ var data=new Uint8Array(size); for(var k=0;k<data.length;k+=4096) data[k]=k%256; var t0=performance.now(); var r=await timedFetch('https://speed.cloudflare.com/__up?t='+Date.now()+'-'+i,{method:'POST',body:data,headers:{'Content-Type':'application/octet-stream'}},25000); if(r) await r.text().catch(function(){}); var sec=Math.max((performance.now()-t0)/1000,0.001); var mbps=(size*8)/1e6/sec; if(isFinite(mbps)&&mbps>0) return {mbps:mbps,ok:true,estimated:false}; }catch(e){ if(e&&e.name==='AbortError'&&aborted()) throw e; } } return {mbps:null,ok:false,estimated:false}; }
+    async function getIP(){ var sources=[async function(){var r=await timedFetch('https://api.ipify.org?format=json',{},5000); if(!r||!r.ok) throw 0; var j=await r.json(); if(j&&j.ip) return j.ip; throw 0;}, async function(){var r=await timedFetch('https://1.1.1.1/cdn-cgi/trace',{},5000); if(!r||!r.ok) throw 0; var t=await r.text(); var mm=t.match(/ip=([^\n]+)/); if(mm&&mm[1]) return mm[1].trim(); throw 0;}]; for(var i=0;i<sources.length;i++){ throwIfAborted(); try{ var ip=await sources[i](); if(ip) return ip; }catch(e){ if(e&&e.name==='AbortError'&&aborted()) throw e; } } return 'نامشخص'; }
+    function quality(dl,ping,st){ if(dl==null&&ping==null) return 'نامشخص'; var score=0; if(dl!=null) score+=Math.min(45,(dl/50)*45); else score+=10; if(ping!=null) score+=Math.max(0,35-Math.min(35,(ping/220)*35)); else score+=8; score+=((st!=null?st:50)/100)*20; score=Math.round(Math.max(0,Math.min(100,score))); if(score>=80) return score+' (عالی)'; if(score>=60) return score+' (خوب)'; if(score>=40) return score+' (متوسط)'; return score+' (ضعیف)'; }
+    function setMetric(el,txt){ if(el) el.textContent=(txt==null||txt==='')?'—':txt; }
+    function finalize(started,dl,ping,st){ var dur=((performance.now()-started)/1000); setMetric(m.t, fa(dur,1)+' ثانیه'); setMetric(m.q, quality(dl,ping,st)); }
+    async function run(){ if(running) return; running=true; ctrl=new AbortController(); var started=performance.now(); var pRes={ping:null,jitter:null,stability:null}, dRes={mbps:null,ok:false}, uRes={mbps:null,ok:false,estimated:false}, ip='نامشخص'; resetMetrics(); try{
+      setStatus('در حال دریافت مشخصات شبکه…'); setProgress(5); try{ ip=await getIP(); }catch(e){ if(e&&e.name==='AbortError') throw e; } setMetric(m.ip,ip); setMetric(m.sv,'Cloudflare');
+      throwIfAborted(); setStatus('سنجش پینگ و نوسان…'); setProgress(15); try{ pRes=await measurePing(6);}catch(e){ if(e&&e.name==='AbortError') throw e; } setMetric(m.p,pRes.ping!=null?fa(pRes.ping,0):'ناموفق'); setMetric(m.j,pRes.jitter!=null?fa(pRes.jitter,1):'ناموفق'); setMetric(m.s,pRes.stability!=null?fa(pRes.stability,0):'ناموفق'); if(ringPing) ringPing.textContent=pRes.ping!=null?fa(pRes.ping,0):'—'; setProgress(35);
+      throwIfAborted(); setStatus('سنجش دانلود…'); setProgress(45); try{ dRes=await measureDownload(); }catch(e){ if(e&&e.name==='AbortError') throw e; } if(dRes&&dRes.mbps!=null){ setMetric(m.d,fa(dRes.mbps,2)); if(val) val.textContent=fa(dRes.mbps,2);} else { setMetric(m.d,'ناموفق'); } setProgress(70);
+      throwIfAborted(); setStatus('سنجش آپلود…'); setProgress(78); try{ uRes=await measureUpload(); }catch(e){ if(e&&e.name==='AbortError') throw e; } if(uRes&&uRes.mbps!=null){ setMetric(m.u,fa(uRes.mbps,2)+(uRes.estimated?' (تقریبی)':'')); } else if(dRes&&dRes.mbps!=null){ var est=Math.max(0.2,dRes.mbps*0.35); setMetric(m.u,fa(est,2)+' (تقریبی)'); } else { setMetric(m.u,'ناموفق'); } setProgress(92);
+      finalize(started,dRes&&dRes.mbps,pRes&&pRes.ping,pRes&&pRes.stability); setProgress(100);
+      var failed=[]; if(!(pRes&&pRes.ping!=null)) failed.push('پینگ'); if(!(dRes&&dRes.mbps!=null)) failed.push('دانلود'); if(!(uRes&&uRes.mbps!=null)) failed.push('آپلود'); if(ip==='نامشخص') failed.push('IP');
+      setStatus(failed.length?('سنجش انجام شد (ناموفق: '+failed.join('، ')+')'):'سنجش کامل شد.');
+    }catch(e){ finalize(started,dRes&&dRes.mbps,pRes&&pRes.ping,pRes&&pRes.stability); if(e&&e.name==='AbortError') setStatus('متوقف شد.'); else setStatus('بخشی از سنجش ناموفق بود؛ مقادیر موجود نمایش داده شد.'); } finally { running=false; } }
+    function stop(){ if(ctrl){ try{ctrl.abort()}catch(_){} } running=false; setStatus('متوقف شد.'); }
+    if(startBtn) startBtn.addEventListener('click', run);
+    if(stopBtn) stopBtn.addEventListener('click', stop);
+  })();
+  </script>
+
+    <script id="pkz-support-js">
+  (function(){
+    // ===== draggable ad — فقط روی ماوس/دسکتاپ =====
+    var ad=document.getElementById('ad-slot');
+    if(ad){
+      ad.setAttribute('draggable','false');
+      var coarsePointer = window.matchMedia('(hover:none),(pointer:coarse)').matches;
+      var finePointer = !coarsePointer && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var drag=false, sx=0, sy=0, sl=0, st=0;
+
+      function pt(e){ return (e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e; }
+      function isInteractive(t){ return !!(t && t.closest && t.closest('a,button,input,textarea,select')); }
+
+      // روی موبایل درگ کاملاً غیرفعال است: هیچ preventDefault و هیچ pointer capture
+      // انجام نمی‌شود تا اسکرول صفحه آزاد بماند و لایه‌ی سیاه ساخته نشود.
+      if(!finePointer){
+        ad.style.display='none';
+        ad.style.touchAction = 'auto';
+        ad.style.pointerEvents = 'none';
+        ad.style.transform = 'none';
+        return;
+      }
+
+      function down(e){
+        if(e.button!=null && e.button!==0) return;
+        if(isInteractive(e.target)) return;
+        drag=true;
+        ad.classList.add('dragging');
+        var p=pt(e);
+        var r=ad.getBoundingClientRect();
+        sx=p.clientX; sy=p.clientY; sl=r.left; st=r.top;
+        ad.style.right='auto'; ad.style.left=sl+'px'; ad.style.top=st+'px';
+        ad.style.animation='none';
+        try{ if(e.cancelable) e.preventDefault(); }catch(_){}
+      }
+      function move(e){
+        if(!drag) return;
+        var p=pt(e);
+        var nx=sl+(p.clientX-sx), ny=st+(p.clientY-sy);
+        var maxX=window.innerWidth-ad.offsetWidth-6;
+        var maxY=window.innerHeight-ad.offsetHeight-6;
+        nx=Math.max(6, Math.min(maxX, nx));
+        ny=Math.max(6, Math.min(maxY, ny));
+        ad.style.left=nx+'px'; ad.style.top=ny+'px';
+        try{ if(e.cancelable) e.preventDefault(); }catch(_){}
+      }
+      function clamp(){
+        if(!ad.style.left) return;              // هنوز درگ نشده → دست نزن
+        var l=parseFloat(ad.style.left)||0, t=parseFloat(ad.style.top)||0;
+        var maxX=window.innerWidth-ad.offsetWidth-6;
+        var maxY=window.innerHeight-ad.offsetHeight-6;
+        if(l>maxX) l=Math.max(6,maxX); if(l<6) l=6;
+        if(t>maxY) t=Math.max(6,maxY); if(t<6) t=6;
+        ad.style.left=l+'px'; ad.style.top=t+'px';
+        ad.style.right='auto';
+      }
+      function up(){ if(!drag) return; drag=false; ad.classList.remove('dragging'); clamp(); }
+
+      window.addEventListener('resize', clamp, {passive:true});
+      ad.addEventListener('pointerdown', down);
+      window.addEventListener('pointermove', move, {passive:false});
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+      // جلوگیری از dragstart پیش‌فرض مرورگر روی تصویر/متن تبلیغ
+      ad.addEventListener('dragstart', function(e){ e.preventDefault(); });
+      if(!reducedMotion) ad.style.animation='adFloat 5.5s ease-in-out infinite';
+    }
+    // strong support bot
+    var btn=document.getElementById('sup-btn'), panel=document.getElementById('sup-panel'), body=document.getElementById('sup-body'), inp=document.getElementById('sup-in'), send=document.getElementById('sup-send');
+    function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function addMsg(html, who){ if(!body) return; var d=document.createElement('div'); d.className='sup-msg '+(who||'bot'); d.innerHTML=html; body.appendChild(d); body.scrollTop=body.scrollHeight; }
+    function norm(t){
+      return String(t||'').toLowerCase()
+        .replace(/[\u200c\u200f\u202a-\u202e]/g,' ')
+        .replace(/[ي]/g,'ی').replace(/[ك]/g,'ک')
+        .replace(/[^\w\u0600-\u06FF\s\.\/\-]/g,' ')
+        .replace(/\s+/g,' ').trim();
+    }
+    var KB = [
+      {k:['dns چیست','dns چیه','دی ان اس چیست','دی ان اس چیه','what is dns','dns یعنی'], a:'<b>DNS</b> مثل دفتر تلفن اینترنت است: نام دامنه (مثلاً example.com) را به IP تبدیل می‌کند.\n<b>اثرش:</b> معمولاً روی سرعت/موفقیت <b>Resolve</b>، باز شدن سایت‌ها، ورود سرویس‌ها و گاهی رفع خطاهای نام دامنه اثر دارد.\n<b>نکته:</b> DNS به‌تنهایی جایگزین VPN نیست و معمولاً پینگ داخل بازی را به‌طور قطعی کم نمی‌کند.', f:['چطور DNS اعمال کنم؟','بهترین DNS کدام است؟','DNS و بازی']},
+      {k:['اعمال dns','تنظیم dns','ست کردن dns','dns رو چطور','connect dns','اتصال dns','فعال کردن'], a:'<b>اعمال DNS</b>:\n• <b>ویندوز:</b> برنامه <b>PKZ DNS (EXE تک‌فایل)</b> را اجرا کنید، DNS را انتخاب و اتصال بزنید. اگر اعمال نشد، برنامه را با <b>Run as administrator</b> اجرا کنید؛ برای بازگشت «قطع/خودکار» را بزنید.\n• <b>اندروید:</b> APK را نصب کنید، DNS را انتخاب و اتصال بزنید و <b>مجوز اتصال/VPN</b> اندروید را تأیید کنید.\n• <b>مرورگر/سایت:</b> فقط انتخاب/کپی و تست وب انجام می‌شود؛ اعمال سیستمی از طریق برنامه است.', f:['دانلود برنامه','مشکل ویندوز','مشکل اندروید']},
+      {k:['دانلود','apk','exe','نصب','install','download','نسخه ویندوز','نسخه اندروید'], a:'از بخش <b>دانلود</b> سایت:\n• <b>Windows:</b> <code>PKZ-DNS-Windows.exe</code> (تک‌فایل)\n• <b>Android:</b> <code>PKZ-DNS-Android.apk</code>\nنکته: نسخه جدید را نصب کنید؛ اگر قبلاً نسخه قدیمی دارید، بهتر است جایگزین/به‌روزرسانی شود.', f:['اعمال DNS','مشکل ویندوز','مشکل اندروید']},
+      {k:['پینگ','ping','بازی','game','گیم','valorant','cs2','cs','pubg','fortnite','steam','discord','apex','lol'], a:'<b>DNS و بازی:</b> DNS بیشتر روی <b>Resolve</b> اثر دارد (ورود، لانچر، مچ‌میکینگ/احراز هویت، استور/آپدیت، اتصال اولیه). \n<b>پینگ داخل بازی</b> معمولاً به مسیر شبکه/ISP/سرور بازی وابسته است و DNS به‌تنهایی تضمین کاهش آن را نمی‌دهد.\nپیشنهاد: چند DNS (مثل Cloudflare/Google/Quad9 و در صورت نیاز DNS داخلی) را در زمان‌های مختلف تست کنید.', f:['بهترین DNS کدام است؟','تست سرعت','اعمال DNS']},
+      {k:['بهترین dns','کدام dns','چه dns','dns خوب','پیشنهاد dns','سریع ترین dns'], a:'«بهترین DNS» برای همه یکسان نیست و به شبکه/ISP/منطقه شما بستگی دارد:\n• <b>Cloudflare (1.1.1.1)</b>: معمولاً پاسخ‌گویی سریع.\n• <b>Google (8.8.8.8)</b>: سازگاری/پایداری بالا.\n• <b>Quad9 (9.9.9.9)</b>: تمرکز امنیتی.\n• <b>AdGuard/CleanBrowsing</b>: قابلیت‌های فیلتر/امنیت (بسته به سرویس).\n• <b>Shecan/Electro</b>: گزینه‌های داخلی؛ نتیجه وابسته به ISP/سرویس.\nروش درست: ۲–۳ گزینه را تست و مقایسه کنید.', f:['اعمال DNS','تست سرعت','DNS و بازی']},
+      {k:['اندروید','android','صفحه خالی','blank','سیاه','سفید','لود نمی','باز نمی شود اندروید','کرش'], a:'<b>عیب‌یابی اندروید:</b>\n1) حتماً <b>آخرین APK</b> را نصب کنید.\n2) اگر صفحه مشکل دارد، نسخه جدید هنگام خطای داخلی می‌تواند <b>متن خطا</b> را نشان دهد — همان متن مهم است.\n3) کش/داده برنامه را پاک کنید یا حذف و نصب مجدد انجام دهید.\n4) هنگام اتصال DNS، <b>مجوز VPN/Connection</b> اندروید را تأیید کنید.\n5) اگر هنوز کامل خالی/تیره است: مدل گوشی و نسخه Android و اینکه متن خطا دیده می‌شود یا نه را بررسی کنید.', f:['دانلود برنامه','اعمال DNS']},
+      {k:['ویندوز','windows','ادمین','administrator','اجرا نمی','باز نمی شود ویندوز','webview2','exe مشکل'], a:'<b>عیب‌یابی ویندوز:</b>\n1) از فایل <b>EXE تک‌فایل</b> جدید استفاده کنید.\n2) برای اعمال/بازگردانی DNS معمولاً لازم است با <b>Run as administrator</b> اجرا شود.\n3) اگر پنجره باز نمی‌شود، وجود/سلامت <b>Microsoft Edge WebView2 Runtime</b> را بررسی کنید.\n4) «اتصال» یعنی اعمال DNS انتخابی؛ «قطع/خودکار» یعنی بازگشت به DNS خودکار (DHCP).', f:['دانلود برنامه','اعمال DNS']},
+      {k:['سرعت','speed','تست سرعت','mbps','download','upload','آپلود','دانلود سرعت','پینگ تست'], a:'تست <b>مشخصات اینترنت</b> در سایت/برنامه معیارهایی مثل دانلود، آپلود، پینگ، نوسان، پایداری و کیفیت را نشان می‌دهد.\nنتیجه به سرور تست، مسیر شبکه، شلوغی، Wi‑Fi/موبایل و ISP وابسته است؛ برای مقایسه، تست‌ها را در شرایط مشابه انجام دهید.', f:['DNS چیست؟','بهترین DNS کدام است؟']},
+      {k:['امنیت','safe','فیلتر','ادگارد','adguard','quad9','cleanbrowsing','تحریم','مالور'], a:'DNSهای امنیتی/فیلترکننده (مثل <b>Quad9</b>, <b>CleanBrowsing</b>, <b>AdGuard</b>) می‌توانند برخی دامنه‌های مخرب/ناخواسته را محدود کنند؛ اما پوشش کامل نیست و به سیاست سرویس بستگی دارد. نیاز شما (امنیت/حریم خصوصی/دسترسی) را مشخص کنید و DNS مناسب را تست کنید.', f:['بهترین DNS کدام است؟','اعمال DNS']},
+      {k:['داخلی','shecan','electro','شکن','الکترو','403','رادار','radar','begzar'], a:'DNSهای داخلی ممکن است در برخی سناریوها (دسترسی/Resolve برخی سرویس‌ها) کمک کنند، اما رفتارشان برای همه سرویس‌ها یکسان نیست و به ISP/منطقه/زمان بستگی دارد. اگر هدف شما عمومی است، معمولاً با یک DNS عمومی پایدار شروع و سپس گزینه داخلی را مقایسه کنید.', f:['بهترین DNS کدام است؟','DNS و بازی']},
+      {k:['حریم خصوصی','privacy','لوگ','log','ردیابی'], a:'سیاست لاگ/حریم خصوصی هر DNS متفاوت است و ممکن است تغییر کند. برای ادعاهای قطعی باید مستندات رسمی همان سرویس را بررسی کنید. PKZ DNS ابزار انتخاب/اعمال/تست DNS است و انتخاب نهایی با شماست.', f:['بهترین DNS کدام است؟','امنیت DNS']},
+      {k:['موس','کرسر','cursor','شفاف','سفید','آیکون'], a:'نسخه‌های جدید از <b>کرسر چندحالته شفاف (بدون سفید)</b> استفاده می‌کنند (پیش‌فرض، هاور، متن، درگ، افکت کلیک). اگر منظور شما آیکون فایل EXE/لانچر اندروید است، همان فایل آیکون جداگانه اصلاح می‌شود.', f:['دانلود برنامه','مشکل ویندوز']},
+      {k:['سازنده','حقوق','پارسا','کپی رایت','copyright'], a:'<b>PKZ DNS</b> — حق کپی‌رایت محفوظ است. سازنده سایت: <b>پارسا کامکار</b>.', f:['DNS چیست؟','دانلود برنامه']},
+      {k:['سلام','درود','hi','hello','خوبی','چطوری'], a:'سلام! من ربات پشتیبان PKZ DNS هستم. می‌تونم درباره <b>DNS، دانلود/نصب، اعمال DNS در ویندوز/اندروید، تست سرعت، بازی، امنیت، یا خطاها</b> کمک کنم. سوالت رو بنویس.', f:['DNS چیست؟','دانلود برنامه','اعمال DNS']}
+    ];
+    function scoreItem(t, item){
+      var s=0;
+      for(var i=0;i<item.k.length;i++){
+        var kw=norm(item.k[i]); if(!kw) continue;
+        if(t.indexOf(kw)!==-1) s += Math.max(3, Math.min(8, kw.length/3));
+        else {
+          var parts=kw.split(' '), hit=0;
+          for(var j=0;j<parts.length;j++){ if(parts[j].length>1 && t.indexOf(parts[j])!==-1) hit++; }
+          if(hit && parts.length) s += hit/parts.length*2;
+        }
+      }
+      return s;
+    }
+    function answer(q){
+      var t=norm(q);
+      var best=null, bestS=0, secondS=0;
+      for(var i=0;i<KB.length;i++){
+        var sc=scoreItem(t, KB[i]);
+        if(sc>bestS){ secondS=bestS; bestS=sc; best=KB[i]; }
+        else if(sc>secondS){ secondS=sc; }
+      }
+      if(best && bestS>=2.2){
+        var html = esc(best.a).replace(/\n/g,'<br>').replace(/&lt;b&gt;/g,'<b>').replace(/&lt;\/b&gt;/g,'</b>').replace(/&lt;code&gt;/g,'<code>').replace(/&lt;\/code&gt;/g,'</code>');
+        var sug = (best.f||[]).slice(0,3);
+        if(sug.length){ html += '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">'+sug.map(function(x){return '<button class="sup-q" data-q="'+esc(x)+'" style="padding:5px 9px;font-size:11px">'+esc(x)+'</button>';}).join('')+'</div>'; }
+        return html;
+      }
+      return 'سوال شما را دقیق متوجه نشدم. لطفاً کوتاه‌تر بپرسید (مثلاً: <b>اعمال DNS در ویندوز</b>، <b>دانلود APK</b>، <b>صفحه خالی اندروید</b>، <b>DNS و پینگ بازی</b>).'+
+        '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px"><button class="sup-q" data-q="DNS چیست؟" style="padding:5px 9px;font-size:11px">DNS چیست؟</button><button class="sup-q" data-q="دانلود برنامه" style="padding:5px 9px;font-size:11px">دانلود</button><button class="sup-q" data-q="اعمال DNS" style="padding:5px 9px;font-size:11px">اعمال DNS</button><button class="sup-q" data-q="مشکل اندروید" style="padding:5px 9px;font-size:11px">مشکل اندروید</button></div>';
+    }
+    function bindChips(root){
+      (root||document).querySelectorAll('.sup-q').forEach(function(b){
+        if(b._pkz) return; b._pkz=1;
+        b.addEventListener('click', function(){ handle(b.getAttribute('data-q')||b.textContent); });
+      });
+    }
+    function handle(q){ q=String(q||'').trim(); if(!q) return; addMsg(esc(q),'user'); setTimeout(function(){ addMsg(answer(q),'bot'); bindChips(body); }, 120); }
+    if(btn&&panel){ btn.addEventListener('click', function(){ panel.classList.toggle('open'); if(panel.classList.contains('open') && inp) try{inp.focus()}catch(_){}}); }
+    bindChips(document);
+    if(send) send.addEventListener('click', function(){ handle(inp?inp.value:''); if(inp) inp.value=''; });
+    if(inp) inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ handle(inp.value); inp.value=''; } });
+  })();
+  </script>
+
+</body>
+</html>
