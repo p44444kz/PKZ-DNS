@@ -67,9 +67,6 @@
     @media (max-width:480px){
       .container{padding:0 12px}
       .hero h1{font-size:28px}
-      #ad-slot{right:8px;left:auto;bottom:78px;width:min(112px,calc(100vw - 16px)) !important;max-width:calc(100vw - 16px)}
-      #ad-slot .ad-title{font-size:11px}
-      #ad-slot .ad-sub{display:none}
       #sup-panel{position:fixed;left:8px;right:8px;bottom:72px;width:auto;max-width:none}
       .navbar .nav-wrap{min-height:64px}
     }
@@ -216,20 +213,26 @@
     html{
       scroll-behavior:smooth;
       scroll-padding-top:84px;
-      /* overflow-x:clip روی html باعث می‌شد محتوا در اندروید صفحه را بجهد.
-         گارد واقعی، min-width:0 روی آیتم‌های flex/grid است. */
+      overflow-y:auto;
       overflow-x:hidden;
       width:100%;
+      height:auto;
+      -webkit-overflow-scrolling:touch;
+      touch-action:pan-x pan-y pinch-zoom;
     }
     body{
       -webkit-font-smoothing:antialiased;
       -moz-osx-font-smoothing:grayscale;
       text-rendering:optimizeLegibility;
       overflow-x:hidden;
+      overflow-y:visible;
       width:100%;
       max-width:100%;
       position:relative;
-      overscroll-behavior-y:none;
+      height:auto;
+      overscroll-behavior-y:auto;
+      -webkit-overflow-scrolling:touch;
+      touch-action:pan-x pan-y pinch-zoom;
     }
 
     /* عکس/canvas بدون سرریز */
@@ -250,11 +253,9 @@
     /* بج‌های کوتاه نباید گوشه‌گرد شوند */
     .trust span,.p-tag,.g-tip,.chip,.section-badge,.kicker,.ad-badge{white-space:nowrap}
 
-    /* translateZ(0) روی #ad-slot در دستگاه‌های لمس یک compositing layer
-       می‌ساخت که با contain:paint صفحه را سیاه می‌کرد؛ حذف شد. */
     .glass,.f-card,.g-card,.w,.metric,.dns-tile,.preset,.game-chip,.dl-box,#sup-panel{transform:translateZ(0)}
     @media (hover:none),(pointer:coarse){
-      .glass,.f-card,.g-card,.w,.metric,.dns-tile,.preset,.game-chip,.dl-box,#sup-panel,#ad-slot{transform:none !important}
+      .glass,.f-card,.g-card,.w,.metric,.dns-tile,.preset,.game-chip,.dl-box,#sup-panel{transform:none !important}
     }
 
     /* ===== محافظ ضدصفحه‌سیاه =====
@@ -263,7 +264,7 @@
     html.js-ready .reveal{opacity:1;transform:none}
     noscript ~ * .reveal{opacity:1 !important;transform:none !important}
 
-    @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} #ad-slot{animation:none} #ad-slot .ad-in::before{animation:none} .btn-primary{animation:none} .section-badge{animation:none} }
+    @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} .btn-primary{animation:none} .section-badge{animation:none} }
 
     @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
   </style>
@@ -541,26 +542,6 @@
   </footer>
 
   <style>
-    /* ad slot */
-    /* دسکتاپ: پایین-راست، ریزتر و دور از محتوای اصلی */
-    #ad-slot{
-      position:fixed;right:14px;bottom:14px;top:auto;
-      width:190px;z-index:70;
-      cursor:grab;user-select:none;-webkit-user-select:none;
-      touch-action:none;-webkit-touch-callout:none;-webkit-user-drag:none;
-      border-radius:14px;padding:1px;
-      background:linear-gradient(135deg,rgba(103,232,249,.45),rgba(14,165,233,.12),rgba(34,211,238,.35));
-      box-shadow:0 16px 40px -24px rgba(0,0,0,.75),0 0 26px -16px rgba(34,211,238,.28);
-      animation:adFloat 5.5s ease-in-out infinite;
-    }
-    #ad-slot.dragging{cursor:grabbing;animation:none}
-    #ad-slot .ad-in{position:relative;overflow:hidden;border-radius:13px;background:linear-gradient(180deg,rgba(8,13,28,.94),rgba(5,10,22,.97));padding:9px 11px;min-height:58px;display:flex;align-items:center;justify-content:center;text-align:center}
-    #ad-slot .ad-in::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 20%,rgba(255,255,255,.05) 45%,transparent 70%);transform:translateX(-140%);animation:adSweep 4.5s ease-in-out infinite;pointer-events:none}
-    #ad-slot .ad-title{position:relative;font-size:13px;font-weight:900;color:#e0f2fe;letter-spacing:.2px;line-height:1.5}
-    #ad-slot .ad-sub{position:relative;margin-top:2px;font-size:10px;color:var(--muted);font-weight:700;line-height:1.5}
-    #ad-slot .ad-badge{position:absolute;top:5px;right:6px;font-size:8.5px;font-weight:900;color:#042028;background:linear-gradient(135deg,#67e8f9,#22d3ee);padding:1px 5px;border-radius:999px;z-index:2}
-    @keyframes adFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-    @keyframes adSweep{0%,55%,100%{transform:translateX(-140%)}25%{transform:translateX(140%)}}
     /* support bot */
     #pkz-support{position:fixed;left:14px;bottom:16px;z-index:75;font-family:inherit}
     #sup-btn{width:54px;height:54px;border-radius:50%;border:1px solid rgba(103,232,249,.28);background:linear-gradient(135deg,var(--primary),var(--primary2));color:#042028;font-size:24px;cursor:pointer;box-shadow:0 18px 40px -18px rgba(14,165,233,.6);display:grid;place-items:center;transition:transform .2s}
@@ -626,10 +607,6 @@
       .w{padding:11px 13px}
       .w b{font-size:15px}
 
-      /* در موبایل تبلیغ به‌عنوان لایه ثابت حذف می‌شود تا روی لمس
-         یا اسکرول صفحه هیچ تداخل یا پوشش ناخواسته‌ای ایجاد نکند. */
-      #ad-slot{display:none !important}
-
       #pkz-support{left:10px;bottom:12px}
       #sup-btn{width:48px;height:48px;font-size:21px}
       #sup-panel{position:fixed;left:8px;right:8px;bottom:70px;width:auto;max-width:none}
@@ -648,21 +625,11 @@
     @media (max-width:400px){
       .container{padding:0 11px}
       .hero-main{padding:20px 16px}
-      #ad-slot{width:104px;bottom:70px;right:8px}
       .hero-actions .btn{flex:1 1 100%}
     }
 
     /* ===== لمس ===== */
     @media (hover:none),(pointer:coarse){
-      #ad-slot{
-        display:none !important;
-        pointer-events:none !important;
-        animation:none !important;
-        transform:none !important;
-        touch-action:auto !important;
-      }
-      #ad-slot .ad-in{transform:none !important}
-      #ad-slot .ad-in::before{animation:none;display:none}
       .aurora{animation:none;filter:none !important;opacity:.14;transform:none !important}
       #fx-canvas{display:none !important}
       body::before{mask-image:none !important;-webkit-mask-image:none !important;opacity:.22}
@@ -676,12 +643,6 @@
       .btn,.preset,.sup-q,.nav-toggle,.p-tag{min-height:40px}
     }
   </style>
-  <div id="ad-slot" aria-label="محل تبلیغ">
-    <div class="ad-in">
-      <span class="ad-badge">AD</span>
-      <div><div class="ad-title">محل تبلیغ شما</div><div class="ad-sub">برای رزرو این فضا تماس بگیرید</div></div>
-    </div>
-  </div>
   <div id="pkz-support">
     <div id="sup-panel" role="dialog" aria-label="پشتیبانی">
       <div class="sup-head"><div style="font-size:22px">🤖</div><div><b>ربات پشتیبان PKZ DNS</b><small>پاسخ خودکار به سوالات شما</small></div></div>
@@ -832,72 +793,6 @@
 
     <script id="pkz-support-js">
   (function(){
-    // ===== draggable ad — فقط روی ماوس/دسکتاپ =====
-    var ad=document.getElementById('ad-slot');
-    if(ad){
-      ad.setAttribute('draggable','false');
-      var coarsePointer = window.matchMedia('(hover:none),(pointer:coarse)').matches;
-      var finePointer = !coarsePointer && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      var drag=false, sx=0, sy=0, sl=0, st=0;
-
-      function pt(e){ return (e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e; }
-      function isInteractive(t){ return !!(t && t.closest && t.closest('a,button,input,textarea,select')); }
-
-      // روی موبایل درگ کاملاً غیرفعال است: هیچ preventDefault و هیچ pointer capture
-      // انجام نمی‌شود تا اسکرول صفحه آزاد بماند و لایه‌ی سیاه ساخته نشود.
-      if(!finePointer){
-        ad.style.display='none';
-        ad.style.touchAction = 'auto';
-        ad.style.pointerEvents = 'none';
-        ad.style.transform = 'none';
-        return;
-      }
-
-      function down(e){
-        if(e.button!=null && e.button!==0) return;
-        if(isInteractive(e.target)) return;
-        drag=true;
-        ad.classList.add('dragging');
-        var p=pt(e);
-        var r=ad.getBoundingClientRect();
-        sx=p.clientX; sy=p.clientY; sl=r.left; st=r.top;
-        ad.style.right='auto'; ad.style.left=sl+'px'; ad.style.top=st+'px';
-        ad.style.animation='none';
-        try{ if(e.cancelable) e.preventDefault(); }catch(_){}
-      }
-      function move(e){
-        if(!drag) return;
-        var p=pt(e);
-        var nx=sl+(p.clientX-sx), ny=st+(p.clientY-sy);
-        var maxX=window.innerWidth-ad.offsetWidth-6;
-        var maxY=window.innerHeight-ad.offsetHeight-6;
-        nx=Math.max(6, Math.min(maxX, nx));
-        ny=Math.max(6, Math.min(maxY, ny));
-        ad.style.left=nx+'px'; ad.style.top=ny+'px';
-        try{ if(e.cancelable) e.preventDefault(); }catch(_){}
-      }
-      function clamp(){
-        if(!ad.style.left) return;              // هنوز درگ نشده → دست نزن
-        var l=parseFloat(ad.style.left)||0, t=parseFloat(ad.style.top)||0;
-        var maxX=window.innerWidth-ad.offsetWidth-6;
-        var maxY=window.innerHeight-ad.offsetHeight-6;
-        if(l>maxX) l=Math.max(6,maxX); if(l<6) l=6;
-        if(t>maxY) t=Math.max(6,maxY); if(t<6) t=6;
-        ad.style.left=l+'px'; ad.style.top=t+'px';
-        ad.style.right='auto';
-      }
-      function up(){ if(!drag) return; drag=false; ad.classList.remove('dragging'); clamp(); }
-
-      window.addEventListener('resize', clamp, {passive:true});
-      ad.addEventListener('pointerdown', down);
-      window.addEventListener('pointermove', move, {passive:false});
-      window.addEventListener('pointerup', up);
-      window.addEventListener('pointercancel', up);
-      // جلوگیری از dragstart پیش‌فرض مرورگر روی تصویر/متن تبلیغ
-      ad.addEventListener('dragstart', function(e){ e.preventDefault(); });
-      if(!reducedMotion) ad.style.animation='adFloat 5.5s ease-in-out infinite';
-    }
     // strong support bot
     var btn=document.getElementById('sup-btn'), panel=document.getElementById('sup-panel'), body=document.getElementById('sup-body'), inp=document.getElementById('sup-in'), send=document.getElementById('sup-send');
     function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
